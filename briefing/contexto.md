@@ -16,7 +16,7 @@
 - **Edições (6 Combos de 1L):**
   1. **Whisky + Combo** — Acento `#F5B82E` | Tagline: "O clássico absoluto da madrugada." | Spec: `1L // EDIÇÃO ORIGINAL`
   2. **Whisky Double Darkness** — Acento `#A855F7` | Tagline: "Mais encorpado, intenso e feito pra noite." | Spec: `1L // EXTRA INTENSO`
-  3. **Whisky Job** — Acento `#FF2A5F` | Tagline: "Doce na medida, presença imediata na mesa." | Spec: `1L // CEREJA NOTURNA`
+  3. **Whisky Colors Berry** — Acento `#FF2A5F` | Tagline: "Frutas vermelhas intensas em edição limitada." | Spec: `1L // EDIÇÃO LIMITADA`
   4. **Whisky Maçã Verde** — Acento `#39FF14` | Tagline: "Ácido, gelado no limite e direto ao ponto." | Spec: `1L // CÍTRICO GELADO`
   5. **Whisky Tigrinho** — Acento `#FF6B00` | Tagline: "Manga com maracujá no ritmo do rolê." | Spec: `1L // MANGA & MARACUJÁ`
   6. **Gray Mago Loko** — Acento `#38BDF8` | Tagline: "Edição especial com estética fora do padrão." | Spec: `1L // SPECIAL DROP`
@@ -30,7 +30,7 @@
 - **Hero:** Título gigante com o nome do sabor ativo; subtítulo curto: "A estética da madrugada em cada edição."
 - **Faixas Marquee:**
   - Linha 1: `MANSÃO MAROMBA • EM PLENO 2026 • O SHAPE FALA • A NOITE É NOSSA •`
-  - Linha 2: `WHISKY + COMBO • WHISKY DOUBLE DARKNESS • WHISKY JOB • WHISKY MAÇÃ VERDE • WHISKY TIGRINHO • GRAY MAGO LOKO •`
+  - Linha 2: `WHISKY + COMBO • WHISKY DOUBLE DARKNESS • WHISKY COLORS BERRY • WHISKY MAÇÃ VERDE • WHISKY TIGRINHO • GRAY MAGO LOKO •`
 - **3 Atos (Seção Travada):**
   - `01 // A CULTURA` — Do treino pesado à resenha que virou movimento nacional.
   - `02 // A ATMOSFERA` — Som alto, luz baixa e identidade que não pede licença.

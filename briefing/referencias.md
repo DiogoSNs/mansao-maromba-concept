@@ -1,6 +1,6 @@
 # Referências Visuais
 
-- `briefing/ref-1.jpg` (Cacti Hero): Composição com as 4 latas flutuando inclinadas ao redor da tipografia gigante em caixa alta. No scroll, aplicar parallax em camadas (cada lata sobe e rotaciona levemente em velocidades diferentes).
+- `briefing/ref-1.jpg` (Cacti Hero): Composição com as 6 garrafas flutuando inclinadas ao redor da tipografia gigante em caixa alta. No scroll, aplicar parallax em camadas (cada garrafa sobe e rotaciona levemente em velocidades diferentes).
 - `briefing/ref-2.jpg` (Damn Good Brands): Atmosfera dark (#050505), tipografia ultra-pesada ocupando o centro da tela, elementos sobrepondo parcialmente as letras e microtextos técnicos nos 4 cantos da tela.
 - `briefing/ref-3.jpg` (Cacti Flavors): Transição de palco por sabor: fundo com brilho atmosférico da cor do sabor ativo, numeração técnica (#001, #002...), especificações alinhadas à esquerda e elementos secundários desfocados ao fundo para dar profundidade.
 - `briefing/ref-4.jpg` (Monster Cards): Cards escuros verticais com textura sutil e uma barra fina de destaque colorido na base de cada item correspondente à cor do sabor (usar no seletor de sabores e nos cards de especificações).

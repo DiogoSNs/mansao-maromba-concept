@@ -37,7 +37,8 @@ A concept, not a store: no cart, prices, or checkout. It exists to show what the
 - **Scope:** one page only. No additional routes are planned.
 - **Stack:** React + Vite + TypeScript + Tailwind CSS (v4). Animation only with Framer Motion and Lenis; **GSAP must not be installed**.
 - **Packaging:** each Combo de 1L is a **bottle (garrafa)**, never a can ("lata").
-- **Product assets:** start with a stylized, modular SVG/CSS bottle render so it can later be swapped for transparent PNGs in `public/produtos/`.
+- **Product assets:** the real transparent bottle photos live in `public/produtos/<slug>.png`. `BottleVisual` falls back to the stylized SVG render whenever a photo is missing. Every photo is normalized with `scripts/normalize-bottles.py`: trim at alpha > 15, bottle 1760px tall, centered on a 600×1800 transparent canvas. Originals are kept in `assets/produtos-originais/`.
+- **Logo:** the official vector logo is stacked (MANSÃO / alien + machetes / MAROMBA). `scripts/build-logo.py` builds the web versions from `assets/logo-original.svg`: `public/logo.svg` (full) and `public/logo-simbolo.svg` (symbol only). Both use `currentColor` (`#F5F5F7`) and have no background. The navbar pairs the symbol with the "MANSÃO MAROMBA" type; the footer uses the full logo, small and muted.
 - **Performance:** 60fps target, mobile-first. Animate only `transform` and `opacity`, never heavy `filter`/`blur`.
 - **Layout:** the root container uses `overflow-x: clip`, never `overflow-x: hidden`, which would break `position: sticky`.
 - **Interactivity:** the active flavor is global state. The hero selector drives it, and the navbar reflects it.
@@ -55,7 +56,7 @@ A concept, not a store: no cart, prices, or checkout. It exists to show what the
 |---|---|---|---|---|
 | 01 | Whisky + Combo | `#F5B82E` | O clássico absoluto da madrugada. | 1L // EDIÇÃO ORIGINAL |
 | 02 | Whisky Double Darkness | `#A855F7` | Mais encorpado, intenso e feito pra noite. | 1L // EXTRA INTENSO |
-| 03 | Whisky Job | `#FF2A5F` | Doce na medida, presença imediata na mesa. | 1L // CEREJA NOTURNA |
+| 03 | Whisky Colors Berry | `#FF2A5F` | Frutas vermelhas intensas em edição limitada. | 1L // EDIÇÃO LIMITADA |
 | 04 | Whisky Maçã Verde | `#39FF14` | Ácido, gelado no limite e direto ao ponto. | 1L // CÍTRICO GELADO |
 | 05 | Whisky Tigrinho | `#FF6B00` | Manga com maracujá no ritmo do rolê. | 1L // MANGA & MARACUJÁ |
 | 06 | Gray Mago Loko | `#38BDF8` | Edição especial com estética fora do padrão. | 1L // SPECIAL DROP |
@@ -75,7 +76,9 @@ Remaining fixed copy (hero subtitle, both marquee lines, the three acts) lives i
 
 - Brief and real copy: `briefing/contexto.md`, `briefing/referencias.md`.
 - Visual references: `briefing/ref-1.jpg` to `briefing/ref-5.jpg`.
-- **No** real product photography, official logo files, or video loops yet. The bottles are SVG/CSS renders until PNGs arrive. The logo is typographic.
+- **Real product photography:** six transparent PNGs of the 1L PET bottles (wide cap, rounded shoulder, no thin neck), normalized as described above. 04 Maçã Verde and 06 Gray Mago Loko came in at lower resolution and were upscaled about 2.3×, so they are slightly softer; replace them when sharper files exist. 01 and 02 have black bodies and get a static rim light (`darkBody` in `src/data/flavors.ts`) so they do not disappear into `#050505`.
+- **Official logo:** vector file, see Capabilities above. The original is kept in `assets/logo-original.svg`.
+- **No** video loops yet.
 - **Do not fabricate:** prices, nutritional or alcohol content, sales figures, testimonials, store locations, press quotes, or social-proof numbers.
 
 ## Product Principles
