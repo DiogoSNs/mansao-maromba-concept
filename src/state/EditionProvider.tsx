@@ -21,11 +21,21 @@ export function EditionProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  // Esc volta para a visão geral.
+  // Esc volta para a visão geral; ← → trocam de edição no modo destaque.
   useEffect(() => {
     if (!activeId) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveId(null)
+      if (e.key === 'Escape') {
+        setActiveId(null)
+        return
+      }
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const index = EDITIONS.findIndex((ed) => ed.id === activeId)
+      const step = e.key === 'ArrowRight' ? 1 : -1
+      setActiveId(EDITIONS[(index + step + EDITIONS.length) % EDITIONS.length].id)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

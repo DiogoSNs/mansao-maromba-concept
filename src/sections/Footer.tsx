@@ -1,9 +1,11 @@
 import { ArrowUp } from 'lucide-react'
 import { BrandLogo } from '../components/brand/BrandLogo'
+import { useScrollTo } from '../lib/use-scroll-to'
 
 export function Footer() {
+  const scrollTo = useScrollTo()
   return (
-    <footer className="relative overflow-hidden border-t border-line">
+    <footer className="relative overflow-hidden border-t border-line bg-ink/70">
       <div className="grid gap-8 px-4 pt-14 pb-10 md:pb-20 md:grid-cols-[auto_1fr_auto_auto] md:items-end md:gap-14 md:px-10 md:pt-20">
         <BrandLogo variant="full" label="Mansão Maromba" className="h-24 text-muted/70 md:h-28" />
         <p className="max-w-[34ch] text-sm leading-relaxed text-muted">
@@ -16,6 +18,10 @@ export function Footer() {
         </p>
         <a
           href="#topo"
+          onClick={(e) => {
+            e.preventDefault()
+            scrollTo(0)
+          }}
           className="label inline-flex items-center gap-2 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
         >
           Voltar ao topo

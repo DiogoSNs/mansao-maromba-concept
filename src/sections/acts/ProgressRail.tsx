@@ -1,0 +1,65 @@
+import { motion, useTransform, type MotionValue } from 'framer-motion'
+import { ACT_FOCUS, ACTS } from './acts-data'
+
+interface ProgressRailProps {
+  progress: MotionValue<number>
+  act: number
+  onJump: (index: number) => void
+  orientation: 'vertical' | 'horizontal'
+}
+
+/**
+ * Trilho de capítulos: linha fina, trecho percorrido e um ponto com brilho na cor da
+ * edição que pousa em cada número quando o ato está composto.
+ */
+export function ProgressRail({ progress, act, onJump, orientation }: ProgressRailProps) {
+  const fill = useTransform(progress, [0.24, ACT_FOCUS[0], ACT_FOCUS[1], ACT_FOCUS[2], 1], [0, 0, 0.5, 1, 1])
+  const travel = useTransform(fill, (v) => `${v * 100}%`)
+  const vertical = orientation === 'vertical'
+
+  return (
+    <nav aria-label="Capítulos da noite" className={vertical ? 'relative h-full' : 'relative w-full'}>
+      {/* Linha e trecho percorrido */}
+      <div aria-hidden="true" className={vertical ? 'absolute inset-y-0 left-0 w-px bg-fg/12' : 'absolute inset-x-0 top-1/2 h-px bg-fg/12'}>
+        <motion.div
+          style={vertical ? { scaleY: fill } : { scaleX: fill }}
+          className={`absolute inset-0 bg-(--accent) transition-colors duration-700 will-change-transform ${vertical ? 'origin-top' : 'origin-left'}`}
+        />
+        <motion.div
+          style={vertical ? { y: travel } : { x: travel }}
+          className={`will-change-transform ${vertical ? 'absolute inset-x-0 top-0 h-full' : 'absolute inset-y-0 left-0 w-full'}`}
+        >
+          <span className="absolute top-0 left-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) transition-colors duration-700" />
+          <span className="absolute top-0 left-0 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) opacity-30 blur-md transition-colors duration-700" />
+        </motion.div>
+      </div>
+
+      <ol className={vertical ? 'relative flex h-full flex-col justify-between' : 'relative flex items-center justify-between'}>
+        {ACTS.map((a, i) => {
+          const current = i === act
+          return (
+            <li key={a.n} className={vertical ? '-my-2.5' : '-mx-1'}>
+              <button
+                type="button"
+                onClick={() => onJump(i)}
+                aria-current={current ? 'step' : undefined}
+                aria-label={`Ato ${a.n}: ${a.title}`}
+                className={`data group flex cursor-pointer items-center text-xs transition-colors duration-300 ${
+                  vertical ? 'h-5 pl-5' : 'bg-ink/80 px-1.5 py-1'
+                } ${current ? 'text-(--accent)' : 'text-muted hover:text-fg'}`}
+              >
+                <span aria-hidden="true" className={`transition-opacity duration-300 ${current ? 'opacity-100' : 'opacity-0'}`}>
+                  [&nbsp;
+                </span>
+                {a.n}
+                <span aria-hidden="true" className={`transition-opacity duration-300 ${current ? 'opacity-100' : 'opacity-0'}`}>
+                  &nbsp;]
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}

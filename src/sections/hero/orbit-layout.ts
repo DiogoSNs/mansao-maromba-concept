@@ -20,3 +20,6 @@ export const ORBIT: Record<EditionId, OrbitSlot> = {
   '05': { mobile: { x: 35, y: 86, h: 22 }, desktop: { x: 33, y: 77, h: 34 }, r: -6, layer: 'back' },
   '06': { mobile: { x: 65, y: 85, h: 24 }, desktop: { x: 66, y: 79, h: 36 }, r: 15, layer: 'front' },
 }
+
+/** Ordem de entrada por importância: primeiro as da frente (que cruzam as letras), depois as do fundo. */
+export const ENTRY_ORDER: readonly EditionId[] = ['02', '03', '06', '01', '04', '05']

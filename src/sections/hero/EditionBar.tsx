@@ -1,68 +1,117 @@
 import type { CSSProperties } from 'react'
+import { motion, type Variants } from 'framer-motion'
 import { BottleVisual } from '../../components/bottle/BottleVisual'
-import { EDITIONS, serial } from '../../data/flavors'
+import { EDITIONS, serial, type Edition } from '../../data/flavors'
+import { EASE_OUT, SPRING_INDICATOR } from '../../lib/motion'
 import { useEdition } from '../../state/edition-context'
 import { editionCardId } from './ids'
 
 /**
- * Barra fixa de 6 cards na base do hero, igual nos dois estados.
+ * Barra de 6 cards na base do hero, igual nos dois estados.
  * Clicar no card ativo volta para a visão geral.
  */
 export function EditionBar() {
   const { activeId, toggle } = useEdition()
 
   return (
-    <div role="group" aria-label="Edições" className="grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3">
-      {EDITIONS.map((edition) => {
-        const isActive = activeId === edition.id
-        const isDimmed = activeId !== null && !isActive
-        return (
-          <button
-            key={edition.id}
-            id={editionCardId(edition.id)}
-            type="button"
-            aria-pressed={isActive}
-            onClick={() => toggle(edition.id)}
-            style={{ '--accent': edition.accent } as CSSProperties}
-            className={`group relative flex h-[3.75rem] cursor-pointer flex-col justify-between overflow-hidden border px-2.5 pt-2 pb-3 text-left transition-colors duration-200 sm:px-3 md:h-[5.75rem] md:px-3.5 md:pt-3 md:pb-4 ${
-              isActive
-                ? 'border-(--accent)/45 bg-[color-mix(in_oklab,var(--accent)_13%,var(--color-surface))]'
-                : 'border-line bg-surface hover:bg-surface-raised'
-            }`}
-          >
-            <span
-              className={`data text-[0.625rem] transition-colors md:text-[0.6875rem] ${
-                isActive ? 'text-(--accent)' : 'text-muted'
-              }`}
-            >
-              {serial(edition)}
-            </span>
-            <span
-              className={`relative z-10 max-w-full font-display text-[0.9375rem] leading-none tracking-[0.02em] uppercase transition-colors md:max-w-[70%] md:text-lg ${
-                isDimmed ? 'text-fg/55 group-hover:text-fg' : 'text-fg'
-              }`}
-            >
-              {edition.shortName}
-            </span>
+    <motion.div
+      role="group"
+      aria-label="Edições"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.35, ease: EASE_OUT }}
+      className="grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3"
+    >
+      {EDITIONS.map((edition) => (
+        <EditionCard
+          key={edition.id}
+          edition={edition}
+          isActive={activeId === edition.id}
+          isDimmed={activeId !== null && activeId !== edition.id}
+          onToggle={() => toggle(edition.id)}
+        />
+      ))}
+    </motion.div>
+  )
+}
 
-            <BottleVisual
-              edition={edition}
-              decorative
-              className={`pointer-events-none absolute -right-1 -bottom-3 hidden h-[5.5rem] rotate-[8deg] transition-opacity md:block ${
-                isDimmed ? 'opacity-35 group-hover:opacity-70' : 'opacity-100'
-              }`}
-            />
+const lift: Variants = {
+  rest: { y: 0, rotate: 7 },
+  hover: { y: -6, rotate: 2, transition: { type: 'spring', stiffness: 380, damping: 20 } },
+}
 
-            {/* Barra colorida na base: o canhoto da pulseira */}
-            <span
-              aria-hidden="true"
-              className={`absolute inset-x-0 bottom-0 bg-(--accent) transition-[height,opacity] duration-200 ${
-                isActive ? 'h-1.5 opacity-100' : isDimmed ? 'h-1 opacity-35 group-hover:opacity-80' : 'h-1 opacity-100 group-hover:h-1.5'
-              }`}
-            />
-          </button>
-        )
-      })}
-    </div>
+interface EditionCardProps {
+  edition: Edition
+  isActive: boolean
+  isDimmed: boolean
+  onToggle: () => void
+}
+
+function EditionCard({ edition, isActive, isDimmed, onToggle }: EditionCardProps) {
+  return (
+    <motion.button
+      id={editionCardId(edition.id)}
+      type="button"
+      aria-pressed={isActive}
+      onClick={onToggle}
+      initial="rest"
+      animate="rest"
+      whileHover="hover"
+      whileTap={{ scale: 0.97 }}
+      style={{ '--accent': edition.accent } as CSSProperties}
+      className="group relative isolate flex h-[4.5rem] cursor-pointer flex-col justify-between overflow-hidden border border-line bg-surface/85 px-2.5 pt-2 pb-2.5 text-left backdrop-blur-sm transition-colors duration-300 hover:border-(--accent)/45 sm:px-3 md:h-[5.75rem] md:px-3.5 md:pt-3 md:pb-3.5"
+    >
+      {/* Moldura ativa: desliza de card em card (layoutId) */}
+      {isActive && (
+        <motion.span
+          layoutId="edition-active"
+          transition={SPRING_INDICATOR}
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 border border-(--accent)/70 bg-[color-mix(in_oklab,var(--accent)_12%,var(--color-surface))]"
+        />
+      )}
+
+      {/* Brilho de borda na cor da edição, vindo do canto da garrafa */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300 ${
+          isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+        style={{
+          background:
+            'radial-gradient(120% 110% at 88% 110%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 62%)',
+        }}
+      />
+
+      <span className={`data text-[0.625rem] transition-colors md:text-[0.6875rem] ${isActive ? 'text-(--accent)' : 'text-muted'}`}>
+        {serial(edition)}
+      </span>
+      <span
+        className={`relative max-w-[calc(100%-1.6rem)] font-display text-[0.9375rem] leading-[0.95] tracking-[0.02em] uppercase transition-colors md:max-w-[calc(100%-2.4rem)] md:text-lg ${
+          isDimmed ? 'text-fg/55 group-hover:text-fg' : 'text-fg'
+        }`}
+      >
+        {edition.shortName}
+      </span>
+
+      {/* Garrafa inteira, dentro do card, com respiro à direita */}
+      <motion.span
+        variants={lift}
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-1/2 right-2 -mt-[1.65rem] h-[3.3rem] transition-opacity duration-300 md:right-3 md:-mt-[2.3rem] md:h-[4.6rem] ${
+          isDimmed ? 'opacity-40 group-hover:opacity-90' : 'opacity-100'
+        }`}
+      >
+        <BottleVisual edition={edition} decorative className="h-full drop-shadow-[0_8px_10px_rgb(0_0_0/0.6)]" />
+      </motion.span>
+
+      {/* Linha de cor na base: o código da edição */}
+      <span
+        aria-hidden="true"
+        className={`absolute inset-x-0 bottom-0 h-[3px] bg-(--accent) transition-opacity duration-300 ${
+          isActive ? 'opacity-100' : isDimmed ? 'opacity-30 group-hover:opacity-80' : 'opacity-90'
+        }`}
+      />
+    </motion.button>
   )
 }

@@ -1,6 +1,9 @@
 import type { CSSProperties } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { CosmicBackground } from './components/cosmos/CosmicBackground'
 import { NEUTRAL_ACCENT } from './data/flavors'
-import { Acts } from './sections/Acts'
+import { SmoothScroll } from './lib/smooth-scroll'
+import { Acts } from './sections/acts/Acts'
 import { Bento } from './sections/Bento'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/hero/Hero'
@@ -11,21 +14,22 @@ import { EditionProvider } from './state/EditionProvider'
 
 function Page() {
   const { active } = useEdition()
+  const accent = active?.accent ?? NEUTRAL_ACCENT
 
   return (
     // overflow-x: clip (nunca hidden) para não quebrar o position: sticky dos atos.
-    <div
-      className="relative min-h-svh overflow-x-clip bg-ink text-fg"
-      style={{ '--accent': active?.accent ?? NEUTRAL_ACCENT } as CSSProperties}
-    >
+    <div className="relative isolate min-h-svh overflow-x-clip text-fg" style={{ '--accent': accent } as CSSProperties}>
+      <CosmicBackground accent={accent} />
       <Navbar />
-      <main>
+      <main className="relative z-10">
         <Hero />
         <Marquee />
         <Acts />
         <Bento />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
       <div className="grain" aria-hidden="true" />
     </div>
   )
@@ -33,8 +37,13 @@ function Page() {
 
 export default function App() {
   return (
-    <EditionProvider>
-      <Page />
-    </EditionProvider>
+    // reducedMotion="user": com prefers-reduced-motion, transform e layout param; opacidade continua.
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll>
+        <EditionProvider>
+          <Page />
+        </EditionProvider>
+      </SmoothScroll>
+    </MotionConfig>
   )
 }
