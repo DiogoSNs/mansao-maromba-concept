@@ -36,7 +36,8 @@ A concept, not a store: no cart, prices, or checkout. It exists to show what the
 
 - **Scope:** one page only. No additional routes are planned.
 - **Stack:** React + Vite + TypeScript + Tailwind CSS (v4). Animation only with Framer Motion and Lenis; **GSAP must not be installed**.
-- **Product assets:** start with a stylized, modular SVG/CSS can render so it can later be swapped for transparent PNGs in `public/produtos/`.
+- **Packaging:** each Combo de 1L is a **bottle (garrafa)**, never a can ("lata").
+- **Product assets:** start with a stylized, modular SVG/CSS bottle render so it can later be swapped for transparent PNGs in `public/produtos/`.
 - **Performance:** 60fps target, mobile-first. Animate only `transform` and `opacity`, never heavy `filter`/`blur`.
 - **Layout:** the root container uses `overflow-x: clip`, never `overflow-x: hidden`, which would break `position: sticky`.
 - **Interactivity:** the active flavor is global state. The hero selector drives it, and the navbar reflects it.
@@ -74,7 +75,7 @@ Remaining fixed copy (hero subtitle, both marquee lines, the three acts) lives i
 
 - Brief and real copy: `briefing/contexto.md`, `briefing/referencias.md`.
 - Visual references: `briefing/ref-1.jpg` to `briefing/ref-5.jpg`.
-- **No** real product photography, official logo files, or video loops yet. The cans are SVG/CSS renders until PNGs arrive. The logo is typographic.
+- **No** real product photography, official logo files, or video loops yet. The bottles are SVG/CSS renders until PNGs arrive. The logo is typographic.
 - **Do not fabricate:** prices, nutritional or alcohol content, sales figures, testimonials, store locations, press quotes, or social-proof numbers.
 
 ## Product Principles

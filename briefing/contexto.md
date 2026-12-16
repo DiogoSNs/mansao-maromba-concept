@@ -27,14 +27,14 @@
 - **Tags e dados técnicos:** `JetBrains Mono`
 
 ## Textos Reais (Sem Lorem Ipsum)
-- **Hero:** Título gigante com o nome do sabor ativo; subtítulo curto: "A estética da madrugada em cada lata."
+- **Hero:** Título gigante com o nome do sabor ativo; subtítulo curto: "A estética da madrugada em cada edição."
 - **Faixas Marquee:**
   - Linha 1: `MANSÃO MAROMBA • EM PLENO 2026 • O SHAPE FALA • A NOITE É NOSSA •`
   - Linha 2: `WHISKY + COMBO • WHISKY DOUBLE DARKNESS • WHISKY JOB • WHISKY MAÇÃ VERDE • WHISKY TIGRINHO • GRAY MAGO LOKO •`
 - **3 Atos (Seção Travada):**
   - `01 // A CULTURA` — Do treino pesado à resenha que virou movimento nacional.
   - `02 // A ATMOSFERA` — Som alto, luz baixa e identidade que não pede licença.
-  - `03 // O RITUAL` — Lata trincando, sabor marcante e presença na mesa.
+  - `03 // O RITUAL` — Garrafa suando gelo, sabor marcante e presença na mesa.
 
 ## Estrutura de Seções (em ordem)
 1. Navbar minimalista fixa (logo tipográfico + indicador do sabor ativo + CTA "EXPLORAR")
@@ -47,6 +47,6 @@
 ## Restrições Técnicas
 - **Stack:** React + Vite + Tailwind CSS.
 - **Animação:** Exclusivamente Framer Motion + Lenis (não instalar GSAP).
-- **Assets iniciais:** Criar render estilizado da lata em SVG/CSS modularizado para facilitar a troca futura por PNGs transparentes em `public/produtos/`.
+- **Assets iniciais:** Criar render estilizado da garrafa de 1L em SVG/CSS modularizado para facilitar a troca futura por PNGs transparentes em `public/produtos/`.
 - **Performance:** Alvo 60fps, mobile-first, respeitar `prefers-reduced-motion`, animar apenas `transform` e `opacity` (não animar `filter` ou `blur` pesados).
 - **Layout:** Usar `overflow-x: clip` no container raiz (nunca `overflow-x: hidden`, para não quebrar o `position: sticky`).
