@@ -393,7 +393,7 @@ function ActCopy({
           <dl className={`grid ${desktop ? 'mt-7 gap-3' : 'mt-3 grid-cols-3 gap-2'}`}>
             <Spec icon={Milk} term="Volume" value="1L" data compact={!desktop} />
             <Spec icon={Snowflake} term="Servir" value="Trincando" compact={!desktop} />
-            <Spec icon={Sparkles} term="Bebida" value="Gaseificado" compact={!desktop} />
+            <Spec icon={Sparkles} term="Bebida" value="Gaseificada" compact={!desktop} />
           </dl>
           {desktop && (
             <button

@@ -162,12 +162,12 @@ export interface EditionSpec {
 
 /**
  * Ficha técnica de uma edição: os mesmos valores da ficha no Bento (Volume, Servir, Perfil,
- * Edição) e do ato 03 (Textura). Fonte única para o drawer do modo destaque.
+ * Edição) e do ato 03 (Bebida). Fonte única para o drawer do modo destaque.
  */
 export const editionSpecs = (edition: Edition): EditionSpec[] => [
   { key: 'volume', term: 'Volume', value: '1L', data: true },
   { key: 'serve', term: 'Servir', value: 'Trincando', data: false },
-  { key: 'texture', term: 'Textura', value: 'Gaseificado', data: false },
+  { key: 'texture', term: 'Bebida', value: 'Gaseificada', data: false },
   { key: 'profile', term: 'Perfil', value: profileOf(edition), data: true },
   { key: 'edition', term: 'Edição', value: `${pad3(edition.number)} / ${pad3(EDITION_COUNT)}`, data: true },
 ]
