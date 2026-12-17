@@ -1,11 +1,11 @@
 /**
  * As 6 edições do Combo de 1L.
  *
- * Fotos dos produtos: coloque um PNG transparente em `public/produtos/<slug>.png`
- * e o BottleVisual troca o placeholder SVG pela foto sozinho, sem mexer em código.
- * Formato: canvas 600×1800 transparente, garrafa em pé com 1760px de altura, centralizada.
- * Rode `python scripts/normalize-bottles.py` depois de trocar os originais em
- * assets/produtos-originais/ (o script faz o trim e a padronização).
+ * Fotos dos produtos: WebP transparente em `public/produtos/`, em duas larguras
+ * (`<slug>.webp` 600×1800 e `<slug>-300.webp` 300×900), garrafa em pé centralizada.
+ * Para trocar uma foto, substitua o PNG original em assets/produtos-originais/ e rode
+ * `python scripts/normalize-bottles.py` (trim, padronização e exportação WebP).
+ * Se a foto faltar ou falhar, o BottleVisual mostra o placeholder SVG.
  */
 
 export type EditionId = '01' | '02' | '03' | '04' | '05' | '06'
@@ -24,13 +24,19 @@ export interface Edition {
   accent: string
   tagline: string
   spec: string
-  /** Caminho previsto da foto; o placeholder SVG é usado até o arquivo existir. */
+  /** Foto 600×1800 (WebP); também é a máscara do contorno no ato 02. */
   image: string
+  /** Foto 300×900 (WebP): órbita, barra e silhueta da máscara. */
+  imageSmall: string
+  /** srcset com as duas larguras da foto (300w e 600w). */
+  imageSrcSet: string
   /** Garrafa de corpo preto: ganha rim-light para não sumir no fundo #050505. */
   darkBody?: boolean
 }
 
-const productImage = (slug: string) => `/produtos/${slug}.png`
+const productImage = (slug: string) => `/produtos/${slug}.webp`
+const productImageSmall = (slug: string) => `/produtos/${slug}-300.webp`
+const productSrcSet = (slug: string) => `${productImageSmall(slug)} 300w, ${productImage(slug)} 600w`
 
 export const EDITIONS: readonly Edition[] = [
   {
@@ -44,6 +50,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'O clássico absoluto da madrugada.',
     spec: '1L // EDIÇÃO ORIGINAL',
     image: productImage('whisky-combo'),
+    imageSmall: productImageSmall('whisky-combo'),
+    imageSrcSet: productSrcSet('whisky-combo'),
     darkBody: true,
   },
   {
@@ -57,6 +65,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'Mais encorpado, intenso e feito pra noite.',
     spec: '1L // EXTRA INTENSO',
     image: productImage('whisky-double-darkness'),
+    imageSmall: productImageSmall('whisky-double-darkness'),
+    imageSrcSet: productSrcSet('whisky-double-darkness'),
     darkBody: true,
   },
   {
@@ -70,6 +80,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'Frutas vermelhas intensas em edição limitada.',
     spec: '1L // EDIÇÃO LIMITADA',
     image: productImage('whisky-colors-berry'),
+    imageSmall: productImageSmall('whisky-colors-berry'),
+    imageSrcSet: productSrcSet('whisky-colors-berry'),
   },
   {
     id: '04',
@@ -82,6 +94,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'Ácido, gelado no limite e direto ao ponto.',
     spec: '1L // CÍTRICO GELADO',
     image: productImage('whisky-maca-verde'),
+    imageSmall: productImageSmall('whisky-maca-verde'),
+    imageSrcSet: productSrcSet('whisky-maca-verde'),
   },
   {
     id: '05',
@@ -94,6 +108,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'Manga com maracujá no ritmo do rolê.',
     spec: '1L // MANGA & MARACUJÁ',
     image: productImage('whisky-tigrinho'),
+    imageSmall: productImageSmall('whisky-tigrinho'),
+    imageSrcSet: productSrcSet('whisky-tigrinho'),
   },
   {
     id: '06',
@@ -106,6 +122,8 @@ export const EDITIONS: readonly Edition[] = [
     tagline: 'Edição especial com estética fora do padrão.',
     spec: '1L // SPECIAL DROP',
     image: productImage('gray-mago-loko'),
+    imageSmall: productImageSmall('gray-mago-loko'),
+    imageSrcSet: productSrcSet('gray-mago-loko'),
   },
 ]
 
