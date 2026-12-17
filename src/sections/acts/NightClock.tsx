@@ -8,9 +8,10 @@ const format = (minutes: number) => {
 }
 
 /**
- * Relógio da noite: rola continuamente com o scroll (22:47 → 01:30 → 04:12, passando
+ * Relógio da noite: rola continuamente com o scroll (22:50h → 01:30h → 05:15h, passando
  * da meia-noite). Escreve direto no DOM, sem re-render por quadro; cada dígito tem
- * largura fixa para o Anton não dançar enquanto os números mudam.
+ * largura fixa para o Anton não dançar enquanto os números mudam. O "h" é fixo e sempre
+ * minúsculo (normal-case, mesmo se o container vier com uppercase).
  */
 export function NightClock({ progress, className = '' }: { progress: MotionValue<number>; className?: string }) {
   const minutes = useTransform(progress, CLOCK_AT, CLOCK_MINUTES)
@@ -38,6 +39,7 @@ export function NightClock({ progress, className = '' }: { progress: MotionValue
           {ch}
         </span>
       ))}
+      <span className="normal-case">h</span>
     </p>
   )
 }

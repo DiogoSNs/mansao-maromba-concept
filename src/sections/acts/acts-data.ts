@@ -8,6 +8,7 @@ export interface Act {
   n: '01' | '02' | '03'
   title: string
   text: string
+  /** HH:MM; nos atos o relógio acrescenta o "h" minúsculo (22:50h). */
   time: string
   /** Minutos desde 00:00 do primeiro dia (passa da meia-noite sem dar a volta). */
   minutes: number
@@ -18,27 +19,27 @@ export interface Act {
 export const ACTS: readonly Act[] = [
   {
     n: '01',
-    title: 'A cultura',
+    title: 'Só uma hoje?',
     text: 'Do treino pesado à resenha que virou movimento nacional.',
-    time: '22:47',
-    minutes: 22 * 60 + 47,
+    time: '22:50',
+    minutes: 22 * 60 + 50,
     lines: ['Treino pesado', 'Resenha real'],
   },
   {
     n: '02',
-    title: 'A atmosfera',
-    text: 'Som alto, luz baixa e identidade que não pede licença.',
+    title: 'Mais uma?',
+    text: 'Som alto, luz baixa e identidade que não se encaixa.',
     time: '01:30',
     minutes: 24 * 60 + 90,
     lines: ['Som alto', 'Luz baixa'],
   },
   {
     n: '03',
-    title: 'O ritual',
-    text: 'Garrafa suando gelo, sabor marcante e presença na mesa.',
-    time: '04:12',
-    minutes: 24 * 60 + 252,
-    lines: ['Garrafa suando', 'Até amanhecer'],
+    title: 'A saideira!',
+    text: 'Garrafa na mão, talvez eu perdi a noção.',
+    time: '05:15',
+    minutes: 24 * 60 + 315,
+    lines: ['Copo cheio,', 'Rolê sem freio.'],
   },
 ]
 

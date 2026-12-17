@@ -286,7 +286,7 @@ function ActType({ index, layer, progress, desktop }: { index: number; layer: 'b
             <span className="text-outline block" style={{ '--stroke': 'rgb(245 245 247 / 0.45)' } as CSSProperties}>
               {l1}
             </span>
-            {/* O agudo de ATÉ sobe acima da caixa-alta: respiro próprio */}
+            {/* O circunflexo de ROLÊ sobe acima da caixa-alta: respiro próprio */}
             <span className="block pt-[0.12em] text-(--accent) transition-colors duration-700">{l2}</span>
           </>
         )}
@@ -356,7 +356,7 @@ function ActCopy({
         <ActArticle index={0} progress={progress} interactive={act === 0}>
           {desktop && (
             <ul className="mt-6 space-y-1.5 border-l border-line pl-4">
-              {['Cultura fitness', 'Resenha', 'Rolê noturno'].map((pillar) => (
+              {['Mansão', 'Resenha', 'Sinistro'].map((pillar) => (
                 <li key={pillar} className="font-display text-2xl leading-tight text-fg/90 uppercase">
                   {pillar}
                 </li>
@@ -393,7 +393,7 @@ function ActCopy({
           <dl className={`grid ${desktop ? 'mt-7 gap-3' : 'mt-3 grid-cols-3 gap-2'}`}>
             <Spec icon={Milk} term="Volume" value="1L" data compact={!desktop} />
             <Spec icon={Snowflake} term="Servir" value="Trincando" compact={!desktop} />
-            <Spec icon={Sparkles} term="Textura" value="Gaseificado" compact={!desktop} />
+            <Spec icon={Sparkles} term="Bebida" value="Gaseificado" compact={!desktop} />
           </dl>
           {desktop && (
             <button
@@ -436,7 +436,7 @@ function ActArticle({ index, progress, interactive, children }: { index: number;
       className="will-change-[transform,opacity] [grid-area:1/1]"
     >
       <h3 id={`ato-${act.n}-titulo`} className="sr-only">
-        Ato {act.n}: {act.title}, {act.time}
+        Ato {act.n}: {act.title}, {act.time}h
       </h3>
       <p className="max-w-[30ch] text-[0.9375rem] leading-snug text-fg/85 md:text-xl">{act.text}</p>
       {children}
