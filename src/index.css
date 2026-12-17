@@ -216,30 +216,14 @@
 
 @keyframes ufo-hover {
   from {
-    transform: translate3d(0, -4%, 0) rotate(-1.5deg);
+    transform: translate3d(0, -3.5%, 0) rotate(-1deg);
   }
   to {
-    transform: translate3d(0, 4%, 0) rotate(1deg);
+    transform: translate3d(0, 3.5%, 0) rotate(0.8deg);
   }
 }
 .ufo-hover {
-  animation: ufo-hover 5.5s ease-in-out infinite alternate;
-}
-
-@keyframes beam {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  45% {
-    opacity: 0.85;
-  }
-  60% {
-    opacity: 0.7;
-  }
-}
-.ufo-beam {
-  animation: beam 4.2s ease-in-out infinite;
+  animation: ufo-hover 6s ease-in-out infinite alternate;
 }
 
 @keyframes wave {
@@ -278,7 +262,6 @@
   /* Loops stop outright instead of flashing through one 0.01ms cycle. */
   .bob,
   .ufo-hover,
-  .ufo-beam,
   .wave-bar {
     animation: none !important;
   }

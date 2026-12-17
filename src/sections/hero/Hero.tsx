@@ -54,7 +54,7 @@ export function Hero() {
       aria-label="Edições do Combo de 1L"
       className="relative flex h-svh min-h-[40rem] flex-col pt-16 md:min-h-[46rem] md:pt-[4.75rem]"
     >
-      <HeroCosmos px={px} py={py} scroll={scroll} />
+      <HeroCosmos px={px} py={py} scroll={scroll} focused={Boolean(active)} />
 
       {/* Luz atmosférica da edição ativa: baixa, para o chão continuar preto. */}
       <AnimatePresence>
