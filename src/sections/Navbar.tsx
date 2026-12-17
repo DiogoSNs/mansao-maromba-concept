@@ -29,7 +29,9 @@ export function Navbar() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-linear-to-b from-ink via-ink/80 to-transparent">
+    // Opaca: o conteúdo não se mistura com logo e menu ao rolar; a sombra curta abaixo faz a
+    // transição para a página em vez de um corte seco.
+    <header className="fixed inset-x-0 top-0 z-50 bg-ink after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-ink/55 after:to-transparent">
       <nav
         aria-label="Principal"
         className="mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-6 md:h-[4.75rem] md:px-10"
