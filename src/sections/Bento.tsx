@@ -1,12 +1,12 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { AnimatePresence, motion, useTransform, type Variants } from 'framer-motion'
-import { ArrowRight, Hash, Milk, Snowflake, Sparkles, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useTransform, type Variants } from 'framer-motion'
+import { ArrowRight, ArrowUpRight, Hash, Milk, Snowflake, Sparkles, type LucideIcon } from 'lucide-react'
 import { BOTTLE_SIZES } from '../components/bottle/bottle-sizes'
 import { BottleVisual } from '../components/bottle/BottleVisual'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { SpotlightCard } from '../components/ui/SpotlightCard'
 import { useSpotlight } from '../components/ui/spotlight-context'
-import { EDITIONS, serial, serialOfTotal, type Edition } from '../data/flavors'
+import { EDITIONS, serial, serialOfTotal, type Edition, type EditionId } from '../data/flavors'
 import { EASE_OUT, SPRING_INDICATOR, SPRING_TRAVEL } from '../lib/motion'
 import { useScrollTo } from '../lib/use-scroll-to'
 import { useEdition } from '../state/edition-context'
@@ -36,8 +36,95 @@ function Reveal({ delay, className = '', children }: { delay: number; className?
 
 const profileOf = (edition: Edition) => edition.spec.split('//')[1]?.trim() ?? ''
 
+/* ---------------------------------------------------------------- sorteio */
+
+/** Esperas entre passos: rápidas no começo, cauda desacelerando até o pouso. */
+const FAST_STEP_MS = 72
+const SLOW_TAIL_MS = [110, 140, 180, 230, 300, 390, 480] as const
+/** Luz segura no vencedor antes de abrir a ficha. */
+const LAND_HOLD_MS = 500
+const REDUCED_HOLD_MS = 250
+
+const wrap = (i: number) => ((i % EDITIONS.length) + EDITIONS.length) % EDITIONS.length
+
+/** n passos têm n-1 esperas; as últimas sete são a desaceleração (~2,2 s a 2,5 s no total). */
+function stepWaits(steps: number) {
+  const fast = Math.max(0, steps - 1 - SLOW_TAIL_MS.length)
+  return [...Array.from({ length: fast }, (_, k) => FAST_STEP_MS + k * 2), ...SLOW_TAIL_MS]
+}
+
+type RollPhase = 'idle' | 'rolling' | 'landed'
+
+interface Roll {
+  phase: RollPhase
+  /** Edição acesa no passo atual do giro (null fora do sorteio). */
+  rollingIndex: number | null
+  /** Vencedor do último sorteio; fica até o próximo começar. */
+  landedIndex: number | null
+  start: () => void
+}
+
+/**
+ * Estado da roleta, local ao Bento: os passos rápidos re-renderizam só esta seção,
+ * nunca o Hero, o céu ou a navbar. A abertura da ficha usa o mesmo `select` da lista.
+ */
+function useEditionRoll(activeId: EditionId | null, open: (id: EditionId) => void): Roll {
+  const reduce = useReducedMotion()
+  const [rollingIndex, setRollingIndex] = useState<number | null>(null)
+  const [isRolling, setIsRolling] = useState(false)
+  const [landedIndex, setLandedIndex] = useState<number | null>(null)
+  const [lastRolledId, setLastRolledId] = useState<EditionId | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const busy = useRef(false)
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const start = useCallback(() => {
+    if (busy.current) return
+    busy.current = true
+
+    // Nunca a mesma do sorteio anterior (nem a que já está aberta).
+    const pool = EDITIONS.flatMap((e, i) => (e.id === lastRolledId || e.id === activeId ? [] : [i]))
+    const winner = pool[Math.floor(Math.random() * pool.length)]
+    const steps = reduce ? 1 : 13 + Math.floor(Math.random() * 4)
+    const sequence = Array.from({ length: steps }, (_, k) => wrap(winner - (steps - 1) + k))
+    const waits = stepWaits(steps)
+
+    setIsRolling(true)
+    setLandedIndex(null)
+
+    const land = () => {
+      setLandedIndex(winner)
+      timer.current = window.setTimeout(
+        () => {
+          const id = EDITIONS[winner].id
+          open(id)
+          setLastRolledId(id)
+          setIsRolling(false)
+          setRollingIndex(null)
+          busy.current = false
+        },
+        reduce ? REDUCED_HOLD_MS : LAND_HOLD_MS,
+      )
+    }
+
+    const step = (k: number) => {
+      setRollingIndex(sequence[k])
+      if (k === steps - 1) return land()
+      timer.current = window.setTimeout(() => step(k + 1), waits[k])
+    }
+    step(0)
+  }, [activeId, lastRolledId, open, reduce])
+
+  const phase: RollPhase = !isRolling ? 'idle' : landedIndex === null ? 'rolling' : 'landed'
+  return { phase, rollingIndex, landedIndex, start }
+}
+
 export function Bento() {
-  const { active } = useEdition()
+  const { active, activeId, select } = useEdition()
+  const roll = useEditionRoll(activeId, select)
+  /** Linha/garrafa acesa em sincronia com o giro. */
+  const lit = roll.phase === 'idle' ? null : roll.rollingIndex
 
   return (
     <section id="ficha" aria-labelledby="ficha-titulo" className="relative scroll-mt-20 px-3 py-24 sm:px-4 md:px-10 md:py-32">
@@ -50,13 +137,13 @@ export function Bento() {
 
       <div className="grid gap-3 md:grid-cols-4 md:grid-rows-[minmax(18rem,auto)_minmax(18rem,auto)]">
         <Reveal delay={0} className="md:col-span-2 md:row-span-2">
-          {active ? <EditionSheet edition={active} /> : <LineupSheet />}
+          {active ? <EditionSheet edition={active} /> : <LineupSheet lit={lit} />}
         </Reveal>
         <Reveal delay={0.08} className="md:col-span-2">
-          <SelectorCard />
+          <SelectorCard lit={lit} />
         </Reveal>
         <Reveal delay={0.14}>
-          <ManifestoCard />
+          <PickerCard roll={roll} />
         </Reveal>
         <Reveal delay={0.18}>
           <TimelineCard />
@@ -168,7 +255,7 @@ function SpecTile({ icon: Icon, term, value, data = false }: { icon: LucideIcon;
 }
 
 /** Visão geral: a linha inteira, nenhuma edição em destaque. */
-function LineupSheet() {
+function LineupSheet({ lit }: { lit: number | null }) {
   const { select } = useEdition()
   return (
     <SpotlightCard className="flex h-full min-h-[30rem] flex-col justify-between gap-8 p-5 md:p-9">
@@ -184,9 +271,18 @@ function LineupSheet() {
             tabIndex={-1}
             onClick={() => select(e.id)}
             whileHover={{ y: -10, transition: { type: 'spring', stiffness: 320, damping: 20 } }}
-            className="cursor-pointer"
+            className={`relative isolate cursor-pointer transition-opacity ${
+              lit === null ? 'opacity-100 duration-300' : lit === i ? 'opacity-100 duration-100' : 'opacity-60 duration-150'
+            }`}
             style={{ translate: `0 ${i % 2 ? 6 : 0}%` }}
           >
+            {/* Sorteio: luz curta atrás da garrafa da vez (só opacidade, nada se move) */}
+            <span
+              className={`pointer-events-none absolute top-[58%] left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 transition-opacity ${
+                lit === i ? 'opacity-100 duration-100' : 'opacity-0 duration-300'
+              }`}
+              style={{ background: `radial-gradient(closest-side, color-mix(in oklab, ${e.accent} 32%, transparent), transparent)` }}
+            />
             <BottleVisual
               edition={e}
               decorative
@@ -203,13 +299,17 @@ function LineupSheet() {
 
 /* ---------------------------------------------------------------- seletor */
 
-function SelectorCard() {
+function SelectorCard({ lit }: { lit: number | null }) {
   const { activeId, select } = useEdition()
+  const rolling = lit !== null
   return (
     <SpotlightCard className="h-full p-2 md:p-3">
       <ul aria-label="Trocar edição" className="divide-y divide-line">
-        {EDITIONS.map((e) => {
+        {EDITIONS.map((e, i) => {
           const isActive = activeId === e.id
+          // Durante o sorteio a linha da vez manda; o indicador da ativa sai de cena.
+          const isLit = lit === i
+          const marked = rolling ? isLit : isActive
           return (
             <li key={e.id}>
               <button
@@ -217,9 +317,20 @@ function SelectorCard() {
                 aria-pressed={isActive}
                 onClick={() => select(e.id)}
                 style={{ '--accent': e.accent } as CSSProperties}
-                className="group relative isolate grid w-full cursor-pointer grid-cols-[0.75rem_2.5rem_minmax(0,1fr)_1rem] items-center gap-3 px-3 py-3 text-left sm:grid-cols-[0.75rem_2.5rem_minmax(0,1fr)_auto_1rem]"
+                className={`group relative isolate grid w-full cursor-pointer grid-cols-[0.75rem_2.5rem_minmax(0,1fr)_1rem] items-center gap-3 px-3 py-3 text-left transition-opacity sm:grid-cols-[0.75rem_2.5rem_minmax(0,1fr)_auto_1rem] ${
+                  rolling && !isLit ? 'opacity-45 duration-150' : 'opacity-100 duration-100'
+                }`}
               >
-                {isActive && (
+                {/* Luz do sorteio: fundo translúcido + barra lateral na cor da edição */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 -z-10 bg-[color-mix(in_oklab,var(--accent)_13%,transparent)] transition-opacity ${
+                    isLit ? 'opacity-100 duration-75' : 'opacity-0 duration-200'
+                  }`}
+                >
+                  <span className="absolute inset-y-0 left-0 w-0.5 bg-(--accent)" />
+                </span>
+                {isActive && !rolling && (
                   <motion.span
                     layoutId="bento-row"
                     transition={SPRING_INDICATOR}
@@ -230,19 +341,25 @@ function SelectorCard() {
                 <span aria-hidden="true" className="relative flex size-2 items-center justify-center">
                   <span
                     className={`absolute inset-0 rounded-full bg-(--accent) transition-opacity ${
-                      activeId && !isActive ? 'opacity-35 group-hover:opacity-90' : 'opacity-100'
+                      (rolling ? !isLit : activeId && !isActive) ? 'opacity-35 group-hover:opacity-90' : 'opacity-100'
                     }`}
                   />
-                  {isActive && <span className="absolute -inset-1.5 rounded-full bg-(--accent) opacity-35 blur-[5px]" />}
+                  {isActive && !rolling && <span className="absolute -inset-1.5 rounded-full bg-(--accent) opacity-35 blur-[5px]" />}
+                  {/* Brilho do sorteio: gradiente estático, só a opacidade troca a cada passo */}
+                  <span
+                    className={`absolute -inset-2 rounded-full bg-[radial-gradient(closest-side,var(--accent),transparent)] transition-opacity ${
+                      isLit ? 'opacity-70 duration-75' : 'opacity-0 duration-200'
+                    }`}
+                  />
                 </span>
-                <span className="data text-xs text-muted">{serial(e)}</span>
-                <span className={`truncate font-display text-lg leading-none uppercase transition-colors ${isActive ? 'text-(--accent)' : 'text-fg'}`}>
+                <span className={`data text-xs transition-colors ${isLit ? 'text-fg' : 'text-muted'}`}>{serial(e)}</span>
+                <span className={`truncate font-display text-lg leading-none uppercase transition-colors ${marked ? 'text-(--accent)' : 'text-fg'}`}>
                   {e.name}
                 </span>
                 <span className="data hidden text-[0.6875rem] text-muted sm:block">{profileOf(e)}</span>
                 <ArrowRight
                   className={`size-4 transition-[opacity,transform] duration-300 ${
-                    isActive ? 'text-(--accent) opacity-100' : 'text-muted opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100'
+                    marked ? 'text-(--accent) opacity-100' : 'text-muted opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100'
                   }`}
                   strokeWidth={2}
                   aria-hidden="true"
@@ -256,29 +373,178 @@ function SelectorCard() {
   )
 }
 
-/* ---------------------------------------------------------------- manifesto e linha do tempo */
+/* ---------------------------------------------------------------- sorteador e linha do tempo */
 
-function ManifestoCard() {
-  const { active } = useEdition()
+/**
+ * "Gira e vê no que dá": sorteia uma edição com uma roleta que desacelera e abre a
+ * ficha pelo mesmo `select` da lista. Cada luz do giro (halo, filete do topo, bolinhas)
+ * tem uma camada fixa por edição: a cada passo só troca opacidade, nada repinta.
+ */
+function PickerCard({ roll }: { roll: Roll }) {
+  const { activeId, select } = useEdition()
+  const { phase, rollingIndex, landedIndex, start } = roll
+  const busy = phase !== 'idle'
+  const lit = busy ? rollingIndex : null
+  const activeIndex = EDITIONS.findIndex((e) => e.id === activeId)
+  // Anel: acompanha o giro; parado, fica na edição aberta (ou na última sorteada).
+  const ringIndex = busy ? rollingIndex : activeIndex >= 0 ? activeIndex : landedIndex
+  const current = lit !== null ? EDITIONS[lit] : null
+  const landed = landedIndex !== null ? EDITIONS[landedIndex] : null
+
   return (
-    <SpotlightCard className="glow-shift logo-shine-trigger flex h-full min-h-[18rem] flex-col justify-between p-6">
-      <div className="relative self-start">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2"
-          style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--glow) 16%, transparent), transparent 70%)' }}
-        />
-        {/* Luz de passagem no hover (index.css, .logo-shine); prata quando nenhuma edição está ativa */}
-        <span className="contents" style={{ '--logo-shine': active ? 'var(--accent)' : '#9AA3B2' } as CSSProperties}>
-          <BrandLogo variant="symbol" className="logo-shine relative h-20 text-fg" />
-        </span>
+    <SpotlightCard className="@container flex h-full min-h-[18rem] flex-col p-6">
+      {/* Marca d'água: emblema plano, cinza, recortado no canto (sem brilho nem blur) */}
+      <BrandLogo
+        variant="symbol"
+        className="pointer-events-none absolute -top-[8%] -right-[22%] -z-10 h-[82%] text-fg opacity-[0.06]"
+      />
+
+      {/* Luz do sorteio: halo radial + filete no topo, uma camada por edição */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        {EDITIONS.map((e, i) => (
+          <span
+            key={e.id}
+            className={`absolute inset-0 transition-opacity ${lit === i ? 'opacity-100 duration-75' : 'opacity-0 duration-300'}`}
+            style={{ background: `radial-gradient(130% 95% at 80% 0%, color-mix(in oklab, ${e.accent} 18%, transparent), transparent 72%)` }}
+          >
+            <span
+              className="absolute inset-x-0 top-0 h-px"
+              style={{ background: `linear-gradient(90deg, transparent, ${e.accent} 25%, ${e.accent} 75%, transparent)` }}
+            />
+          </span>
+        ))}
       </div>
-      <div>
-        <p className="data text-[0.6875rem] text-muted">Em pleno 2026</p>
-        <p className="mt-2 font-display text-3xl leading-[0.95] uppercase">O shape fala.</p>
-        <p className="mt-1 font-display text-3xl leading-[0.95] text-(--accent) uppercase transition-colors duration-700">A noite é nossa.</p>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <p className="data text-[0.6875rem] text-fg/60">Indeciso?</p>
+        <ul aria-label="Abrir uma edição" className="-mr-1 flex items-center">
+          {EDITIONS.map((e, i) => {
+            const isLit = lit === i
+            const ringed = ringIndex === i
+            return (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  aria-label={`Abrir edição ${serial(e)}, ${e.name}`}
+                  aria-pressed={activeId === e.id}
+                  aria-disabled={busy}
+                  onClick={() => !busy && select(e.id)}
+                  className="group/dot relative grid size-5.5 cursor-pointer place-items-center aria-disabled:cursor-default"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-0 rounded-full transition-opacity ${isLit ? 'opacity-80 duration-75' : 'opacity-0 duration-200'}`}
+                    style={{ background: `radial-gradient(closest-side, ${e.accent}, transparent)` }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`relative size-2.5 rounded-full transition-[scale] duration-150 ${
+                      isLit ? 'scale-125' : 'scale-100 group-hover/dot:scale-115 group-aria-disabled/dot:scale-100'
+                    }`}
+                    style={{ backgroundColor: e.accent }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute size-[1.125rem] rounded-full border border-fg transition-[opacity,scale] duration-150 ${
+                      ringed ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+                    }`}
+                  />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </div>
+
+      <div className="mt-auto pt-10">
+        <h3 className="font-display text-3xl leading-[1.06] uppercase">
+          <span className="block">Gira e vê</span>
+          <span className="block">no que dá.</span>
+        </h3>
+        <p className="mt-2 text-lg leading-snug text-fg/85 md:text-base xl:text-lg">Sem pensar demais!</p>
+      </div>
+
+      <RollButton phase={phase} current={current} onRoll={start} />
+
+      <p className="sr-only" aria-live="polite">
+        {landed ? `Edição sorteada: ${serialOfTotal(landed)}, ${landed.name}.` : ''}
+      </p>
     </SpotlightCard>
+  )
+}
+
+/**
+ * Mesma linguagem do EXPLORAR da navbar: no hover o preto varre da esquerda (inversão),
+ * o texto rola e a seta atravessa na diagonal. Durante o sorteio o botão fica invertido,
+ * com a borda na cor da vez; largura e altura travadas para o rótulo trocar sem pular.
+ */
+function RollButton({ phase, current, onRoll }: { phase: RollPhase; current: Edition | null; onRoll: () => void }) {
+  const busy = phase !== 'idle'
+  return (
+    <motion.button
+      type="button"
+      onClick={onRoll}
+      aria-disabled={busy}
+      aria-busy={busy}
+      whileTap={busy ? undefined : { scale: 0.96 }}
+      animate={phase === 'landed' ? { scale: [1, 1.035, 1] } : { scale: 1 }}
+      transition={{ duration: 0.32, ease: EASE_OUT }}
+      style={{ borderColor: current?.accent ?? 'var(--color-fg)' }}
+      className={`group/roll relative isolate mt-5 flex h-12 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden border border-fg px-4 font-display text-lg leading-none tracking-[0.04em] uppercase transition-[color,border-color] duration-300 nav-ease aria-disabled:cursor-progress ${
+        busy ? 'text-fg' : 'text-ink hover:text-fg focus-visible:text-fg'
+      }`}
+    >
+      {/* Fundo branco + varredura escura; só scale (compositor) */}
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-fg">
+        <span
+          className={`absolute inset-0 origin-left bg-ink transition-[scale] duration-500 nav-ease ${
+            busy ? 'scale-x-100' : 'scale-x-0 group-hover/roll:scale-x-100 group-focus-visible/roll:scale-x-100'
+          }`}
+        />
+      </span>
+
+      {phase === 'idle' && (
+        <>
+          <span className="relative block h-[1.6em] overflow-hidden leading-[1.6]">
+            <span className="block transition-[translate] duration-500 nav-ease group-hover/roll:-translate-y-full group-focus-visible/roll:-translate-y-full">
+              Sortear edição
+            </span>
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 block translate-y-full transition-[translate] duration-500 nav-ease group-hover/roll:translate-y-0 group-focus-visible/roll:translate-y-0"
+            >
+              Sortear edição
+            </span>
+          </span>
+          <span aria-hidden="true" className="relative size-4 overflow-hidden">
+            <ArrowUpRight
+              className="absolute inset-0 size-4 transition-[translate] duration-500 nav-ease group-hover/roll:translate-x-full group-hover/roll:-translate-y-full group-focus-visible/roll:translate-x-full group-focus-visible/roll:-translate-y-full"
+              strokeWidth={2.5}
+            />
+            <ArrowUpRight
+              className="absolute inset-0 size-4 -translate-x-full translate-y-full transition-[translate] delay-75 duration-500 nav-ease group-hover/roll:translate-x-0 group-hover/roll:translate-y-0 group-focus-visible/roll:translate-x-0 group-focus-visible/roll:translate-y-0"
+              strokeWidth={2.5}
+            />
+          </span>
+        </>
+      )}
+
+      {phase === 'rolling' && current && (
+        <span className="flex items-baseline gap-2">
+          Sorteando…
+          <span className="data animate-pulse text-xs" style={{ color: current.accent }}>
+            {serial(current)}
+          </span>
+        </span>
+      )}
+
+      {phase === 'landed' && current && (
+        <span className="truncate">
+          <span style={{ color: current.accent }}>Nº {serial(current)}</span>
+          <span className="hidden @min-[15rem]:inline"> · {current.shortName}</span>
+        </span>
+      )}
+    </motion.button>
   )
 }
 
@@ -299,7 +565,10 @@ function TimelineCard() {
                 aria-hidden="true"
                 className="absolute top-1/2 -left-[4.5px] size-2 -translate-y-1/2 rounded-full border border-(--accent) bg-ink transition-colors group-hover:bg-(--accent)"
               />
-              <span className="font-display text-2xl leading-none">{a.time}</span>
+              <span className="font-display text-2xl leading-none">
+                {a.time}
+                <span className="normal-case">h</span>
+              </span>
               <span className="label text-muted transition-colors group-hover:text-fg">{a.title}</span>
             </button>
           </li>
