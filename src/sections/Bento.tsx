@@ -259,15 +259,19 @@ function SelectorCard() {
 /* ---------------------------------------------------------------- manifesto e linha do tempo */
 
 function ManifestoCard() {
+  const { active } = useEdition()
   return (
-    <SpotlightCard className="glow-shift flex h-full min-h-[18rem] flex-col justify-between p-6">
+    <SpotlightCard className="glow-shift logo-shine-trigger flex h-full min-h-[18rem] flex-col justify-between p-6">
       <div className="relative self-start">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2"
           style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--glow) 16%, transparent), transparent 70%)' }}
         />
-        <BrandLogo variant="symbol" className="relative h-20 text-fg transition-transform duration-500 group-hover/spot:-rotate-6" />
+        {/* Luz de passagem no hover (index.css, .logo-shine); prata quando nenhuma edição está ativa */}
+        <span className="contents" style={{ '--logo-shine': active ? 'var(--accent)' : '#9AA3B2' } as CSSProperties}>
+          <BrandLogo variant="symbol" className="logo-shine relative h-20 text-fg" />
+        </span>
       </div>
       <div>
         <p className="data text-[0.6875rem] text-muted">Em pleno 2026</p>

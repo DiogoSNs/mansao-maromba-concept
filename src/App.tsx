@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { CosmicBackground } from './components/cosmos/CosmicBackground'
+import { CustomCursor } from './components/ui/CustomCursor'
 import { NEUTRAL_ACCENT } from './data/flavors'
 import { SmoothScroll } from './lib/smooth-scroll'
 import { Acts } from './sections/acts/Acts'
@@ -31,6 +32,8 @@ function Page() {
         <Footer />
       </div>
       <div className="grain" aria-hidden="true" />
+      {/* Dentro da raiz para herdar o --accent da edição ativa; acima do grain */}
+      <CustomCursor />
     </div>
   )
 }

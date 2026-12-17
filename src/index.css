@@ -196,6 +196,96 @@
   }
 }
 
+/*
+ * Títulos gigantes do hero (MANSÃO MAROMBA e os sabores no destaque): branco iluminado,
+ * aplicado em CADA linha (no bloco inteiro a segunda linha herdaria o fundo escuro do gradiente).
+ * O gradiente só pinta dentro da caixa: --pad-t/--pad-b abrem espaço para til e cedilha do
+ * Anton, e a margem negativa devolve esse espaço para a entrelinha fechada não mudar.
+ * Recorte com filter: drop-shadow (text-shadow pinta por cima do texto transparente no Chrome).
+ */
+.hero-display-line,
+.hero-display-sheen {
+  --pad-t: 0.24em;
+  --pad-b: 0.12em;
+  display: inline-block;
+  padding-block: var(--pad-t) var(--pad-b);
+  margin-block: calc(var(--pad-t) * -1) calc(var(--pad-b) * -1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-display-line {
+  color: #f7f8fa; /* fallback sem background-clip: text */
+  background-image: linear-gradient(180deg, #ffffff 18%, #f3f5f8 62%, #c9cfd9 100%);
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.34)) drop-shadow(0 16px 38px rgb(0 0 0 / 0.62));
+}
+
+/*
+ * Reflexo especular de passagem: cópia do texto por cima da linha, fora do filter
+ * (assim a passada não recalcula o drop-shadow). Uma única passada ao montar.
+ */
+.hero-display-sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  background-image: linear-gradient(
+    100deg,
+    transparent 40%,
+    rgb(255 255 255 / 0.85) 49%,
+    rgb(255 255 255 / 0.95) 50%,
+    rgb(255 255 255 / 0.85) 51%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+  animation: hero-sheen 1.15s cubic-bezier(0.45, 0, 0.2, 1) var(--sheen-delay, 0.3s) 1 both;
+}
+@keyframes hero-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* Cursor próprio (CustomCursor): só existe com mouse/trackpad, então só aí o nativo some. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Curva das micro-animações da navbar (mesma família do EASE_OUT da página). */
+.nav-ease {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Logo (símbolo): faixa de luz que atravessa o desenho uma vez ao passar o mouse no gatilho.
+ * O símbolo é uma máscara com background-color: currentColor; a luz é um background-image
+ * por cima, recortado pela mesma máscara. A logo não se move (só a luz passa).
+ * Sem transição na volta: a faixa salta para fora de vista e não pisca de novo.
+ */
+.logo-shine {
+  background-image: linear-gradient(
+    110deg,
+    transparent 38%,
+    var(--logo-shine, var(--accent)) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+}
+.logo-shine-trigger:hover .logo-shine,
+.logo-shine-trigger:focus-visible .logo-shine {
+  background-position: 0% 0;
+  transition: background-position 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
 .glow-shift {
   --glow: var(--accent);
   transition: --glow 1.1s cubic-bezier(0.22, 1, 0.36, 1);
@@ -264,5 +354,8 @@
   .ufo-hover,
   .wave-bar {
     animation: none !important;
+  }
+  .hero-display-sheen {
+    display: none;
   }
 }
