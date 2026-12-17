@@ -68,11 +68,10 @@ export function HeroCosmos({ px, py, scroll, focused = false }: HeroCosmosProps)
             transform: 'translate3d(0, var(--hero-plate-y), 0) scale(var(--hero-plate-scale))',
           }}
         >
-          {/* 1. Chapa do planeta + anel + espaço: mix-blend-mode: normal (estrelas não vazam pelo planeta) */}
-          <motion.div
-            animate={focused ? { opacity: 0.78, scale: 1.04 } : { opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: EASE_OUT }}
-            className="h-full w-full will-change-transform"
+          {/* 1. Chapa do planeta + anel + espaço: mix-blend-mode: normal (estrelas não vazam pelo planeta).
+              Igual nos dois estados: no destaque o planeta continua limpo entre o texto e a garrafa. */}
+          <div
+            className="h-full w-full"
             style={{
               WebkitMaskImage:
                 'radial-gradient(ellipse 90% 86% at 50% 49%, #000 66%, rgb(0 0 0 / 0.72) 82%, transparent 99%)',
@@ -90,17 +89,17 @@ export function HeroCosmos({ px, py, scroll, focused = false }: HeroCosmosProps)
               draggable={false}
               className="block h-full w-full object-contain mix-blend-normal select-none"
             />
-          </motion.div>
+          </div>
 
-          {/* 2. Reatividade sutil à edição (--glow/--accent): imperceptível na visão geral, suave no destaque */}
+          {/* 2. Reatividade sutil à edição (--glow/--accent): imperceptível na visão geral; no destaque só um toque, sem tingir o planeta */}
           <motion.div
             animate={{ opacity: focused ? 1 : 0 }}
             transition={{ duration: 0.85, ease: EASE_OUT }}
             className="pointer-events-none absolute inset-0 mix-blend-screen"
             style={{
               background: [
-                'radial-gradient(38% 42% at 50% 50%, color-mix(in oklab, var(--glow) 22%, transparent), color-mix(in oklab, var(--glow) 7%, transparent) 54%, transparent 78%)',
-                'radial-gradient(44% 26% at 50% 76%, color-mix(in oklab, var(--glow) 20%, transparent), transparent 72%)',
+                'radial-gradient(38% 42% at 50% 50%, color-mix(in oklab, var(--glow) 8%, transparent), color-mix(in oklab, var(--glow) 3%, transparent) 54%, transparent 78%)',
+                'radial-gradient(44% 26% at 50% 76%, color-mix(in oklab, var(--glow) 9%, transparent), transparent 72%)',
               ].join(', '),
             }}
           />

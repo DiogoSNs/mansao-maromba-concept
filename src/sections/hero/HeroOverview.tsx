@@ -44,7 +44,6 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
       >
         <motion.h1
           exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: EASE_IN } }}
-          style={{ textShadow: '0 6px 28px rgb(5 5 5 / 0.72), 0 2px 10px rgb(5 5 5 / 0.65)' }}
           className="text-center font-display text-[clamp(4.75rem,min(25.5vw,27.5svh),15.5rem)] wide:text-[clamp(4.75rem,min(19vw,27.5svh),15.5rem)] leading-[0.84] tracking-[-0.005em] uppercase"
         >
           {['Mansão', 'Maromba'].map((line, i) => (
@@ -55,7 +54,8 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.05 + i * 0.08, ease: EASE_OUT }}
             >
-              {line}
+              {/* Branco iluminado por linha (index.css): gradiente + drop-shadow, nunca text-shadow */}
+              <span className="hero-display-line">{line}</span>
             </motion.span>
           ))}
         </motion.h1>

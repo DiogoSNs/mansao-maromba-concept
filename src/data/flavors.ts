@@ -143,3 +143,34 @@ export const serial = (edition: Edition) => pad3(edition.number)
 /** "Nº 002 / 006" */
 export const serialOfTotal = (edition: Edition) =>
   `Nº ${pad3(edition.number)} / ${pad3(EDITION_COUNT)}`
+
+/** "EXTRA INTENSO" a partir de "1L // EXTRA INTENSO". */
+export const profileOf = (edition: Edition) => edition.spec.split('//')[1]?.trim() ?? ''
+
+/** Tipo do produto, como impresso no rótulo de todas as edições. */
+export const PRODUCT_TYPE = 'Cocktail alcoólico gaseificado'
+
+export type SpecKey = 'volume' | 'serve' | 'texture' | 'profile' | 'edition'
+
+export interface EditionSpec {
+  key: SpecKey
+  term: string
+  value: string
+  /** Valor de dado (mono) ou palavra (display). */
+  data: boolean
+}
+
+/**
+ * Ficha técnica de uma edição: os mesmos valores da ficha no Bento (Volume, Servir, Perfil,
+ * Edição) e do ato 03 (Textura). Fonte única para o drawer do modo destaque.
+ */
+export const editionSpecs = (edition: Edition): EditionSpec[] => [
+  { key: 'volume', term: 'Volume', value: '1L', data: true },
+  { key: 'serve', term: 'Servir', value: 'Trincando', data: false },
+  { key: 'texture', term: 'Textura', value: 'Gaseificado', data: false },
+  { key: 'profile', term: 'Perfil', value: profileOf(edition), data: true },
+  { key: 'edition', term: 'Edição', value: `${pad3(edition.number)} / ${pad3(EDITION_COUNT)}`, data: true },
+]
+
+/** Atributos curtos (chips) da edição. */
+export const editionChips = (edition: Edition) => ['1L', 'Gaseificado', '+18', profileOf(edition)].filter(Boolean)
