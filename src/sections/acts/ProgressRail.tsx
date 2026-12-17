@@ -41,24 +41,32 @@ export function ProgressRail({ progress, act, onJump, orientation }: ProgressRai
     onJump(to)
   }
 
+  // Ponto que viaja pelo trilho, com brilho na cor da edição.
+  const traveler = (
+    <motion.div
+      style={vertical ? { y: travel } : { x: travel }}
+      className={`will-change-transform ${vertical ? 'absolute inset-x-0 top-0 h-full' : 'absolute inset-y-0 left-0 w-full'}`}
+    >
+      <span className="absolute top-0 left-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) transition-colors duration-700" />
+      <span className="absolute top-0 left-0 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) opacity-30 blur-md transition-colors duration-700" />
+    </motion.div>
+  )
+  const filled = (
+    <motion.div
+      style={vertical ? { scaleY: fill } : { scaleX: fill }}
+      className={`absolute inset-0 bg-(--accent) transition-colors duration-700 will-change-transform ${vertical ? 'origin-top' : 'origin-left'}`}
+    />
+  )
+
   return (
     <nav aria-label="Capítulos da noite" className={vertical ? 'relative h-full' : 'relative w-full'}>
-      {/* Linha e trecho percorrido */}
-      {/* Na horizontal, a linha vai do centro do primeiro número ao centro do último: o ponto pousa
-          atrás do número em vez de encostar no colchete. */}
-      <div aria-hidden="true" className={vertical ? 'absolute inset-y-0 left-0 w-px bg-fg/12' : 'absolute inset-x-7 top-1/2 h-px bg-fg/12'}>
-        <motion.div
-          style={vertical ? { scaleY: fill } : { scaleX: fill }}
-          className={`absolute inset-0 bg-(--accent) transition-colors duration-700 will-change-transform ${vertical ? 'origin-top' : 'origin-left'}`}
-        />
-        <motion.div
-          style={vertical ? { y: travel } : { x: travel }}
-          className={`will-change-transform ${vertical ? 'absolute inset-x-0 top-0 h-full' : 'absolute inset-y-0 left-0 w-full'}`}
-        >
-          <span className="absolute top-0 left-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) transition-colors duration-700" />
-          <span className="absolute top-0 left-0 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--accent) opacity-30 blur-md transition-colors duration-700" />
-        </motion.div>
-      </div>
+      {/* Vertical (desktop): a linha corre ao lado dos números. */}
+      {vertical && (
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-fg/12">
+          {filled}
+          {traveler}
+        </div>
+      )}
 
       <ol
         onKeyDown={onKeyDown}
@@ -67,7 +75,7 @@ export function ProgressRail({ progress, act, onJump, orientation }: ProgressRai
         {ACTS.map((a, i) => {
           const current = i === act
           return (
-            <li key={a.n} className={vertical ? '-my-2.5' : '-mx-1'}>
+            <li key={a.n} className={vertical ? '-my-2.5' : undefined}>
               <button
                 ref={(el) => {
                   buttons.current[i] = el
@@ -77,7 +85,7 @@ export function ProgressRail({ progress, act, onJump, orientation }: ProgressRai
                 aria-current={current ? 'step' : undefined}
                 aria-label={`Ato ${a.n}: ${a.title}`}
                 className={`data group flex cursor-pointer items-center text-xs transition-colors duration-300 ${
-                  vertical ? 'h-5 pl-5' : 'bg-ink/80 px-1.5 py-1'
+                  vertical ? 'h-5 pl-5' : 'h-6 w-16 justify-center'
                 } ${current ? 'text-(--accent)' : 'text-muted hover:text-fg'}`}
               >
                 <span aria-hidden="true" className={`transition-opacity duration-300 ${current ? 'opacity-100' : 'opacity-0'}`}>
@@ -92,6 +100,25 @@ export function ProgressRail({ progress, act, onJump, orientation }: ProgressRai
           )
         })}
       </ol>
+
+      {/* Horizontal (celular): trilho abaixo dos números, do centro do primeiro ao centro do
+          último (botões de w-16: meia largura = inset-x-8). Nada passa por trás do texto, então
+          os números dispensam caixa de fundo; cada marco acende quando o trilho o alcança. */}
+      {!vertical && (
+        <div aria-hidden="true" className="relative mx-8 mt-1 h-px bg-fg/12">
+          {filled}
+          {ACTS.map((a, i) => (
+            <span
+              key={a.n}
+              className={`absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-500 ${
+                i <= act ? 'bg-(--accent)' : 'bg-fg/30'
+              }`}
+              style={{ left: `${(i / (ACTS.length - 1)) * 100}%` }}
+            />
+          ))}
+          {traveler}
+        </div>
+      )}
     </nav>
   )
 }
