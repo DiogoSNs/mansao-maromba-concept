@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { ArrowDownRight } from 'lucide-react'
 import { BrandLogo } from '../components/brand/BrandLogo'
@@ -6,6 +6,57 @@ import { EDITION_COUNT, serial } from '../data/flavors'
 import { useScrollTo } from '../lib/use-scroll-to'
 import { useEdition } from '../state/edition-context'
 import { actScrollTarget } from './acts/act-nav'
+
+/** Eventos que só uma pessoa gera: a partir deles a troca de fundo passa a animar. */
+const INPUT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+
+/**
+ * Marca a header com `data-over-hero`: "true" enquanto ainda há Hero (#topo) atrás da barra,
+ * ou seja, o fundo do Hero passa da altura da header. Geometria real (não um scrollY fixo),
+ * medida no mount, no scroll e no resize. Modo destaque e drawer não mudam a altura do Hero:
+ * a barra segue transparente com eles abertos.
+ *
+ * Escreve direto no DOM, dentro do próprio evento de scroll: a troca pinta no mesmo quadro
+ * (um setState do React só pintaria no seguinte) e a navbar não re-renderiza ao rolar.
+ * `data-animated` liga a transição só depois da primeira interação: a restauração de scroll
+ * do F5 troca o fundo direto, sem um fade de transparente para opaco.
+ */
+function useOverHero(headerRef: RefObject<HTMLElement | null>) {
+  // Layout effect: a primeira medida sai antes da primeira pintura. No F5 o navegador costuma
+  // restaurar o scroll no mesmo commit em que a página monta (sem evento de scroll depois).
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      // Buscado a cada medida: o Hero remonta (ex.: ao sair do AgeGate).
+      const hero = document.getElementById('topo')
+      const over = Boolean(hero) && hero!.getBoundingClientRect().bottom > header.getBoundingClientRect().height
+      header.dataset.overHero = String(over)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    measure()
+    // Scroll: mede no próprio evento (o navegador já o entrega no máximo uma vez por quadro).
+    window.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', schedule)
+
+    const arm = () => {
+      header.dataset.animated = 'true'
+      INPUT_EVENTS.forEach((type) => window.removeEventListener(type, arm))
+    }
+    INPUT_EVENTS.forEach((type) => window.addEventListener(type, arm, { passive: true }))
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', measure)
+      window.removeEventListener('resize', schedule)
+      INPUT_EVENTS.forEach((type) => window.removeEventListener(type, arm))
+    }
+  }, [headerRef])
+}
 
 export function Navbar() {
   const { active, clear } = useEdition()
@@ -28,10 +79,21 @@ export function Navbar() {
     scrollTo(0)
   }
 
+  // Sobre o Hero a barra é transparente; nas seções abaixo ganha o fundo opaco (camada própria
+  // que só anima opacidade, para logo, pill e botão nunca piscarem).
+  const headerRef = useRef<HTMLElement>(null)
+  useOverHero(headerRef)
+  const surface =
+    'transition-opacity duration-0 nav-ease group-data-[animated=true]/header:duration-300 group-data-[over-hero=true]/header:opacity-0'
+
   return (
-    // Opaca: o conteúdo não se mistura com logo e menu ao rolar; a sombra curta abaixo faz a
-    // transição para a página em vez de um corte seco.
-    <header className="fixed inset-x-0 top-0 z-50 bg-ink after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-ink/55 after:to-transparent">
+    // data-over-hero começa "true" (topo); depois só o useOverHero escreve nele.
+    <header ref={headerRef} data-over-hero="true" className="group/header fixed inset-x-0 top-0 z-50">
+      {/* Fundo opaco + sombra curta abaixo (transição para a página em vez de um corte seco) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 bg-ink after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-ink/55 after:to-transparent ${surface}`}
+      />
       <nav
         aria-label="Principal"
         className="mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-6 md:h-[4.75rem] md:px-10"
@@ -144,7 +206,7 @@ export function Navbar() {
         </a>
       </nav>
 
-      {/* Progresso da noite: hairline com a parte percorrida na cor da edição */}
+      {/* Progresso da noite: hairline com a parte percorrida na cor da edição (visível também no Hero) */}
       <div aria-hidden="true" className="relative h-px bg-line">
         <motion.div style={{ scaleX: progress }} className="absolute inset-0 origin-left bg-(--accent) transition-colors duration-700" />
       </div>
