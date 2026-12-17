@@ -94,16 +94,16 @@ export function BottleVisual({
 }
 
 const RIM_FILTER =
-  'drop-shadow(0 0 1px rgb(245 245 247 / 0.5)) drop-shadow(0 0 12px color-mix(in srgb, var(--b) 32%, transparent))'
+  'drop-shadow(0 0 1px rgb(245 245 247 / 0.42)) drop-shadow(0 0 4px color-mix(in srgb, var(--b) 20%, transparent))'
 
-/** Halo atrás da garrafa: núcleo claro na altura do corpo e uma auréola na cor da edição. */
+/** Halo contido colado ao corpo das garrafas pretas: preserva leitura sem virar mancha luminosa. */
 function RimGlow() {
   return (
     <div
-      className="pointer-events-none absolute inset-x-[-30%] inset-y-[4%] z-0"
+      className="pointer-events-none absolute inset-x-[-10%] inset-y-[8%] z-0"
       style={{
         background:
-          'radial-gradient(42% 40% at 50% 56%, rgb(245 245 247 / 0.13), transparent 72%), radial-gradient(closest-side, color-mix(in srgb, var(--b) 20%, transparent), transparent)',
+          'radial-gradient(40% 38% at 50% 56%, rgb(245 245 247 / 0.06), transparent 68%), radial-gradient(closest-side, color-mix(in srgb, var(--b) 9%, transparent), transparent 70%)',
       }}
       aria-hidden="true"
     />

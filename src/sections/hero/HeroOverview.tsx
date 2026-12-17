@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { motion, useTransform, type MotionValue, type Variants } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
 import { BOTTLE_SIZES } from '../../components/bottle/bottle-sizes'
@@ -44,6 +44,7 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
       >
         <motion.h1
           exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: EASE_IN } }}
+          style={{ textShadow: '0 6px 28px rgb(5 5 5 / 0.72), 0 2px 10px rgb(5 5 5 / 0.65)' }}
           className="text-center font-display text-[clamp(4.75rem,min(25.5vw,27.5svh),15.5rem)] wide:text-[clamp(4.75rem,min(19vw,27.5svh),15.5rem)] leading-[0.84] tracking-[-0.005em] uppercase"
         >
           {['Mansão', 'Maromba'].map((line, i) => (
@@ -150,6 +151,12 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
     '--bob-delay': `${-order * 1.3}s`,
   } as CSSProperties
 
+  // Aura individual via drop-shadow estático colado à silhueta (nunca box-shadow).
+  // Pretas (001/002): rim-light discreto e justo; Maçã Verde (004): reduzida por alta luminância do neon.
+  const auraRadius = edition.darkBody ? '6px' : edition.id === '04' ? '7px' : '8px'
+  const auraOpacity = edition.darkBody ? '20%' : edition.id === '04' ? '14%' : '20%'
+  const bottleFilter = `drop-shadow(0 0 ${auraRadius} color-mix(in srgb, ${edition.accent} ${auraOpacity}, transparent)) drop-shadow(0 22px 26px rgb(0 0 0 / 0.82))`
+
   return (
     // Atalho de mouse/toque; o controle acessível é a barra de edições.
     <motion.div
@@ -177,15 +184,16 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
           className="h-full"
         >
           <div className="bob h-full">
-            <OrbitRing edition={edition}>
+            <BottleArcs edition={edition} mirror={slot.r < 0}>
               <BottleVisual
                 edition={edition}
                 decorative
                 load="priority"
                 sizes={BOTTLE_SIZES.orbit}
-                className="h-full drop-shadow-[0_28px_32px_rgb(0_0_0/0.75)]"
+                className="h-full"
+                style={{ filter: bottleFilter }}
               />
-            </OrbitRing>
+            </BottleArcs>
           </div>
         </motion.div>
       </motion.div>
@@ -194,41 +202,102 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
 }
 
 /**
- * Anel orbital fino em volta da garrafa: metade de trás atrás do corpo, metade da frente
- * por cima. Halo tênue na cor da edição; todas as seis com o mesmo peso.
+ * Pequenos rastros/arcos curvos luminosos ao redor da garrafa:
+ * múltiplos <path> finos sobrepostos com gradiente linear e opacidades graduais
+ * (sem feGaussianBlur para segurar 60fps no celular).
  */
-function OrbitRing({ edition, children }: { edition: Edition; children: ReactNode }) {
-  const ringStyle = { '--b': edition.accent } as CSSProperties
-  return (
-    <div className="relative h-full" style={ringStyle}>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[54%] left-1/2 aspect-square w-[300%] -translate-x-1/2 -translate-y-1/2"
-        style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--b) 15%, transparent), transparent 70%)' }}
-      />
-      <Ring half="back" />
-      <div className="relative z-[1] h-full">{children}</div>
-      <Ring half="front" />
-    </div>
-  )
-}
+function BottleArcs({ edition, mirror, children }: { edition: Edition; mirror: boolean; children: ReactNode }) {
+  const uid = useId().replace(/:/g, '')
+  const backGradId = `arc-b-${uid}`
+  const frontGradId = `arc-f-${uid}`
+  const flip = mirror ? '-scale-x-100' : ''
 
-function Ring({ half }: { half: 'back' | 'front' }) {
   return (
-    <svg
-      viewBox="0 0 300 100"
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-[58%] left-1/2 w-[270%] -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] overflow-visible ${
-        half === 'back' ? 'z-0 opacity-45' : 'z-[2] opacity-80'
-      }`}
-    >
-      <path
-        d={half === 'back' ? 'M4 50 A146 34 0 0 1 296 50' : 'M4 50 A146 34 0 0 0 296 50'}
-        fill="none"
-        strokeWidth={half === 'back' ? 1 : 1.4}
-        strokeLinecap="round"
-        style={{ stroke: 'color-mix(in oklab, var(--b) 45%, #f5f5f7)', strokeDasharray: half === 'back' ? '2 5' : undefined }}
-      />
-    </svg>
+    <div className="relative h-full">
+      {/* Trilha traseira suave (z-0, atrás do corpo da garrafa) */}
+      <svg
+        viewBox="0 0 260 110"
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-[54%] left-1/2 z-0 w-[235%] -translate-x-1/2 -translate-y-1/2 -rotate-[16deg] overflow-visible ${flip}`}
+      >
+        <defs>
+          <linearGradient id={backGradId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor={edition.accent} stopOpacity="0" />
+            <stop offset="28%" stopColor={edition.accent} stopOpacity="0.45" />
+            <stop offset="56%" stopColor="#f5f5f7" stopOpacity="0.55" />
+            <stop offset="82%" stopColor={edition.accent} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={edition.accent} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M16 58 A114 29 0 0 1 244 54"
+          fill="none"
+          stroke={`url(#${backGradId})`}
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          opacity="0.14"
+        />
+        <path
+          d="M20 58 A110 28 0 0 1 240 54"
+          fill="none"
+          stroke={`url(#${backGradId})`}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          opacity="0.3"
+        />
+        <path
+          d="M26 57 A104 27 0 0 1 234 54"
+          fill="none"
+          stroke={`url(#${backGradId})`}
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
+      </svg>
+
+      <div className="relative z-[1] h-full">{children}</div>
+
+      {/* Trilha frontal curva e translúcida (z-2, cruza suavemente a frente da garrafa) */}
+      <svg
+        viewBox="0 0 260 110"
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-[56%] left-1/2 z-[2] w-[235%] -translate-x-1/2 -translate-y-1/2 -rotate-[16deg] overflow-visible ${flip}`}
+      >
+        <defs>
+          <linearGradient id={frontGradId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor={edition.accent} stopOpacity="0" />
+            <stop offset="20%" stopColor={edition.accent} stopOpacity="0.2" />
+            <stop offset="55%" stopColor={edition.accent} stopOpacity="0.88" />
+            <stop offset="76%" stopColor="#ffffff" stopOpacity="0.95" />
+            <stop offset="92%" stopColor={edition.accent} stopOpacity="0.35" />
+            <stop offset="100%" stopColor={edition.accent} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M26 57 A104 27 0 0 0 236 55"
+          fill="none"
+          stroke={`url(#${frontGradId})`}
+          strokeWidth="6"
+          strokeLinecap="round"
+          opacity="0.14"
+        />
+        <path
+          d="M32 58 A98 26 0 0 0 232 55"
+          fill="none"
+          stroke={`url(#${frontGradId})`}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          opacity="0.34"
+        />
+        <path
+          d="M42 60 A90 24 0 0 0 228 55"
+          fill="none"
+          stroke={`url(#${frontGradId})`}
+          strokeWidth="1"
+          strokeLinecap="round"
+          opacity="0.82"
+        />
+      </svg>
+    </div>
   )
 }
