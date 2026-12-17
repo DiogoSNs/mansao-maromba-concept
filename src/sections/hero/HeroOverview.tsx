@@ -64,7 +64,7 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
           transition={{ duration: 0.6, delay: 0.45 }}
-          className="mt-5 max-w-[19rem] text-center text-[0.9375rem] leading-snug text-fg/90 wide:absolute wide:bottom-8 wide:left-10 wide:mt-0 wide:text-left wide:text-base wide:max-w-[24rem]"
+          className="mt-5 hidden max-w-[19rem] text-center sm:block text-[0.9375rem] leading-snug text-fg/90 wide:absolute wide:bottom-8 wide:left-10 wide:mt-0 wide:text-left wide:text-base wide:max-w-[24rem]"
         >
           A estética da madrugada em cada edição.
         </motion.p>

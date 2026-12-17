@@ -122,9 +122,8 @@ export function Navbar() {
 
         {/* Indicador da edição ativa: ponto com brilho na cor da edição. Do sm para cima, coluna
             central do grid 1fr / auto / 1fr: fica no eixo da header mesmo com logo e botão de
-            larguras diferentes. No celular o logo não deixa espaço para o eixo exato; o flex
-            justify-between o põe no meio do espaço livre, sem encostar no logo nem no botão. */}
-        <p className="inline-flex min-w-0 items-center gap-2.5 justify-self-center text-muted">
+            larguras diferentes. No celular o indicador some: a header fica só com logo e botão. */}
+        <p className="hidden min-w-0 items-center gap-2.5 justify-self-center text-muted sm:inline-flex">
           {/* -0.5px (sm+): mede-se o meio das maiúsculas do text-xs meio pixel acima do centro da caixa */}
           <span aria-hidden="true" className="nav-dot relative block size-2 shrink-0 sm:-translate-y-[0.5px]">
             <span
@@ -148,16 +147,13 @@ export function Navbar() {
               >
                 {active ? (
                   <>
-                    <span className="data text-[0.6875rem] leading-4 text-fg sm:text-xs">
-                      <span className="hidden sm:inline">Nº </span>
-                      {serial(active)}
-                    </span>
+                    <span className="data text-xs leading-4 text-fg">Nº {serial(active)}</span>
                     <span className="label hidden truncate leading-4 md:inline">{active.name}</span>
                   </>
                 ) : (
                   <>
-                    <span className="data text-[0.6875rem] leading-4 text-fg sm:text-xs">{String(EDITION_COUNT).padStart(2, '0')}</span>
-                    <span className="label hidden leading-4 sm:inline">edições</span>
+                    <span className="data text-xs leading-4 text-fg">{String(EDITION_COUNT).padStart(2, '0')}</span>
+                    <span className="label leading-4">edições</span>
                   </>
                 )}
               </motion.span>
