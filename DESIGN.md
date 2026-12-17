@@ -17,7 +17,7 @@ colors:
 typography:
   display:
     fontFamily: "Anton, Arial Narrow, sans-serif"
-    fontSize: "clamp(4.75rem, 25.5vw, 15.5rem)"
+    fontSize: "clamp(4.75rem, min(25.5vw, 27.5svh), 15.5rem)"
     fontWeight: 400
     lineHeight: 0.84
     letterSpacing: "-0.005em"
@@ -29,7 +29,7 @@ typography:
     letterSpacing: "0em"
   sheet-title:
     fontFamily: "Anton, Arial Narrow, sans-serif"
-    fontSize: "clamp(2.75rem, 7vw, 5rem)"
+    fontSize: "clamp(2.5rem, 5.6vw, 4.5rem)"
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: "0em"
@@ -221,7 +221,7 @@ Each accent lives in the edition data and reaches the page through `--accent` (o
 ### Neutral
 - **Ink** (#050505): page ground and canvas clear color, print color on accent strips, text on the chamfer button, the mix target for darkening accents.
 - **Night Blue** (rgb 34 40 78): canvas only; the cool half of the nebula, mixed 60% into the accent for the deep blob so the sky never goes monochrome.
-- **Surface** (#0f0f11): edition cards (85%), spotlight cards (80%), the dark marquee strip, act tags.
+- **Surface** (#0f0f11): edition cards (92%), spotlight cards (88%), the dark marquee strip, act tags.
 - **Bone** (#f5f5f7): primary text, the light marquee strip, the chamfer button fill, the neutral accent.
 - **Ash** (#a1a1aa): secondary text, labels, inactive serials; the outline stroke of Act 01's second line (70%).
 - **Hairline** (rgb(255 255 255 / 0.08)): every border and divider.
@@ -239,8 +239,10 @@ Each accent lives in the edition data and reaches the page through `--accent` (o
 **Body and Label Font:** Inter (fallback ui-sans-serif, system-ui). Plain and quiet for sentences; at 500 weight, uppercase and tracked, it is the `.label` class for every word label.
 **Data Font:** JetBrains Mono (fallback ui-monospace). The `.data` class: uppercase, 0.12em tracking, tabular numerals.
 
+All three are self-hosted WOFF2 in `public/fonts` (latin and latin-ext subsets; Inter and JetBrains Mono as variable files), with no third-party requests. Anton and Inter latin are preloaded; Anton uses `font-display: block` so the hero title never flashes in the fallback, the others `swap`.
+
 ### Hierarchy
-- **Display** (Anton 400, clamp(4.75rem, 25.5vw, 15.5rem), line-height 0.84, -0.005em): the hero "MANSÃO / MAROMBA". In focus state the edition name uses leading 0.96 (plus 0.42em under a top line containing Ç), sized by its longest line (`min(15rem, 94vw / (chars × 0.56), 30svh)`), second line in accent.
+- **Display** (Anton 400, clamp(4.75rem, min(25.5vw, 27.5svh), 15.5rem); in the wide composition clamp(4.75rem, min(19vw, 27.5svh), 15.5rem); line-height 0.84, -0.005em): the hero "MANSÃO / MAROMBA". The svh cap only bites on short screens (1024 by 768), so the title never fills more than about two thirds of the stage. In focus state the edition name uses leading 0.96 (plus 0.42em under a top line containing Ç), sized by its longest line (`min(15rem, 94vw / (chars × 0.56), 30svh)`), second line in accent.
 - **Act Type** (Anton 400, desktop `min(13vw, 58vw / (chars × 0.5), 25svh)`, phone `88vw / (chars × 0.5)`, line-height 0.88): the giant two-line backdrop of each act. Act 01: solid Bone at 90% over an Ash outline line. Act 02: solid Bone with a 2px accent outline echo offset 0.035em, plus an accent outline copy of line two drawn above the bottle so the bottle crosses the words in layers. Act 03: Bone outline at 45% over a solid accent line, the second line padded 0.12em for the acute in "ATÉ".
 - **Headline** (Anton 400, clamp(3rem, 10vw, 7.5rem), line-height 0.88): "Ficha da noite".
 - **Sheet Title** (Anton 400, clamp(2.5rem, 5.6vw, 4.5rem), line-height 1.4): the bento sheet heading; it wraps and can carry Ã or Ç.
@@ -265,13 +267,13 @@ Each accent lives in the edition data and reaches the page through `--accent` (o
 
 Mobile-first, full-bleed, one column of sections with one long sticky stage. Page gutters are 12px phones, 16px from 640px, 40px from 768px. The hero is a full `100svh` stage (minimum 40rem phone, 46rem desktop) under a fixed 64px / 76px navbar.
 
-- **Hero:** cosmos layer (planet `min(40vw, 70svh)` desktop, `min(108vw, 54svh)` phone; saucer top 10%), then the orbit or focus stage, then the six-card edition bar pinned to the bottom (3 by 2 phones, 6 across from 768px), always visible without scrolling. Corner data at 32px / 40px insets on desktop.
+- **Hero:** cosmos layer (planet `min(40vw, 70svh)` desktop, `min(108vw, 54svh)` phone; saucer top 10%), then the orbit or focus stage, then the six-card edition bar pinned to the bottom (3 by 2 below 1024px, 6 across from 1024px, where every name fits), always visible without scrolling. Corner data at 32px / 40px insets in the wide composition.
 - **Marquee:** a 19 / 23 / 30rem band where two strips cross at -4° and 3°, 180vw wide; it sits above the acts (z 20), so the bottle descending into Act 01 passes under the strips.
 - **Acts:** a 420svh section with a `position: sticky` full-viewport stage. Desktop: chapter rail at 2.5vw (36svh tall), act type from 9vw spanning up to 58vw, the copy column at the right (4vw inset, `min(27vw, 25rem)` wide), HUD frames 32px from the bottom corners. Phones: horizontal rail under the navbar, act type centered (Act 01 at 22% height, above the formation; Acts 02 and 03 at 37%, behind the bottle), the bottle zone between about 17% and 58% of the height, and the copy block from 60% down on an ink gradient, so the bottle never covers text.
 - **Bento:** single column on phones; from 768px, 4 columns with rows minmax(18rem, auto): sheet 2 by 2, selector 2 wide, manifesto and timeline one column each.
 - **Footer:** a four-part info row (full stacked logo, disclaimer, +18 notice, "Voltar ao topo") on 70% ink, then "MANSÃO MAROMBA" at 13.1vw, leading 0.8, cropped by the bottom edge.
 
-Breakpoints are Tailwind defaults (640 / 768 / 1024px) plus `xs` at 400px. The root uses `overflow-x: clip`, never hidden, so strips and bottles can overflow without breaking sticky.
+Breakpoints are Tailwind defaults (640 / 768 / 1024px) plus `xs` at 400px, and the custom `wide` variant: 768px or more **and** aspect ratio at least 4:5. The hero's open orbit, corner data and stage layout of the acts (`useIsDesktop`) follow `wide`, not width alone, so portrait tablets (768 by 1024, 1024 by 1366) keep the vertical phone composition they fit; only orbit slot 06 takes a tablet nudge (71%, 88%) to clear the tagline. The root uses `overflow-x: clip`, never hidden, so strips and bottles can overflow without breaking sticky.
 
 ## Elevation & Depth
 
@@ -344,13 +346,14 @@ Four nested layers, each with one job: parallax (pointer × depth, scroll rise a
 A Tyvek band crossing the screen: flat fill (default `--accent`, background-color fades 0.7s), ink print, rotated, 180vw wide so both ends bleed off-screen, perforated, strip-lift shadow. The print is four copies of one string moving on a promoted layer (`drift` in % of the print width per second; optional scroll-velocity factor). It is `aria-hidden`; the parent exposes the real text.
 
 ### Edition Card (signature, primary control)
-A toggle button in the hero bar: Surface at 85% with a light backdrop blur, hairline border, square corners, 72px tall on phones / 92px from 768px. Serial top-left, name bottom-left in Anton (two lines allowed), the whole bottle inside the card at the right with breathing room (52px / 74px tall), and a 3px base line in the edition color.
+A toggle button in the hero bar: Surface at 92% (no backdrop blur: over the animated sky it would be recomputed every frame), hairline border, square corners, 72px tall on phones / 92px from 768px. Serial top-left, name bottom-left in Anton (two lines allowed), the whole bottle inside the card at the right with breathing room (52px / 74px tall), and a 3px base line in the edition color.
 - **Hover:** border to 45% accent, an accent light rising from the bottle corner, the bottle lifts and straightens.
 - **Active (`aria-pressed`):** the shared `edition-active` frame (70% accent border over 12% accent fill) slides in; serial in accent. Pressing it again returns to the overview.
 - **Dimmed:** name 55% Bone, bottle 40%, base line 30%, recovering on hover.
+- **Keyboard:** Tab reaches each card; ← → Home End move focus along the bar (in focus mode the edition follows focus); Enter or Space toggles; Esc returns to the overview. Leaving focus by Esc or the ghost button returns focus to the card that was active, without scrolling. Pointer hover or focus prefetches that edition's stage photo.
 
 ### Spotlight Card (bento)
-Surface at 80%, hairline border, square corners, 24px padding (36px on the sheet from 768px), a 3.5% top highlight, and the pointer spotlight (fill and edge) in its own `--accent`. Exposes the pointer through context so content can lean with it (the sheet bottle tilts up to 4° and shifts 10px).
+Surface at 88% (no backdrop filter), hairline border, square corners, 24px padding (36px on the sheet from 768px), a 3.5% top highlight, and the pointer spotlight (fill and edge) in its own `--accent`. Exposes the pointer through context so content can lean with it (the sheet bottle tilts up to 4° and shifts 10px).
 
 ### Spec Tile
 Square icon cell (36px, hairline, Lucide icon at 1.75 stroke in accent) beside a `.label` term and a `.data` (or Anton for words) value, on 50% ink with a hairline border. Used in the sheet (Volume 1L, Servir Trincando, Perfil, Edição) and, larger (44px), in Act 03.
@@ -359,7 +362,7 @@ Square icon cell (36px, hairline, Lucide icon at 1.75 stroke in accent) beside a
 A 32px chip: 60% ink, hairline border, `.data` micro text, optional 14px Lucide icon in accent (06 edições, 1L cada, +18; Volume 1L and the profile in Act 02).
 
 ### Progress Rail
-Chapter navigation for the acts: a 1px Bone 12% line, the traveled part in accent, and a glowing dot that lands on each act number when that act composes. Numbers are buttons in `.data` (bracketed and in accent when current) that scroll there through Lenis. Vertical on desktop, horizontal under the navbar on phones.
+Chapter navigation for the acts: a 1px Bone 12% line, the traveled part in accent, and a glowing dot that lands on each act number when that act composes. Numbers are buttons in `.data` (bracketed and in accent when current) that scroll there through Lenis. Vertical in the wide layout, horizontal under the navbar otherwise (73.6px from the top, 89.6px from 768px to clear the taller navbar); horizontally the line runs between the first and last number centers. Keyboard: arrows, Home and End move focus to the neighboring act and scroll there; `aria-current="step"` marks the current act.
 
 ### Sound Wave
 46 bars in `scaleY` keyframes with deterministic heights, durations (0.42 to 0.97s) and offsets; the first 38% in accent, the rest Bone 30%. Paused (`data-playing="false"`) when Act 02 is off stage and stopped under reduced motion.
@@ -368,7 +371,7 @@ Chapter navigation for the acts: a 1px Bone 12% line, the traveled part in accen
 See Typography. Written straight to the DOM from a motion value; no React render per frame.
 
 ### Chamfer Button (primary action)
-Bone fill, ink Anton label, chamfer cut, 40px / 44px tall, a Lucide arrow that nudges on hover; the fill becomes `--accent` on hover. "Explorar" scrolls through Lenis to the composed Act 01.
+Bone fill, ink Anton label, chamfer cut, 40px / 44px tall, a Lucide arrow that nudges on hover; the fill becomes `--accent` on hover and focus, 90% brightness on press. The chamfer is clipped on an inner layer, never on the link itself, so the 2px `--accent` focus outline (offset 3px) is never cut. "Explorar" scrolls through Lenis to the composed Act 01.
 
 ### Ghost Button
 Ink at 60% with a light blur and hairline border, Ash `.label`, 40px tall, a 14px Lucide icon, and an "Esc" key hint on desktop. Used for "Todas as edições".
@@ -377,7 +380,7 @@ Ink at 60% with a light blur and hairline border, Ash `.label`, 40px tall, a 14p
 Fixed, 64px / 76px tall over an ink-to-transparent gradient. Left: the logo symbol beside the Anton wordmark (scrolls to the top). Center: a glowing accent dot with the serial or count, sliding vertically on change. Right: the chamfer button. Bottom: the night's progress, a hairline whose traveled part fills in `--accent` with scroll.
 
 ### Bottle
-A 1:3 frame with the edition's product photo (`/produtos/<slug>.png`, `object-contain`), falling back to the SVG placeholder while it is missing. Photos are normalized to 600 by 1800 with the bottle 1760px tall. Always cast with a bottle drop-shadow; dark-bodied photos add the static rim light. No overlays are drawn on the object.
+A 1:3 frame with the edition's product photo, `object-contain`, `width`/`height` set so the box is reserved before the photo arrives (no layout shift). Photos are transparent WebP in two widths, `/produtos/<slug>.webp` (600 by 1800, bottle 1760px tall) and `<slug>-300.webp`, chosen by `srcset` and a per-context `sizes` (`BOTTLE_SIZES`: chip, orbit, stage, sheet, lineup); `scripts/normalize-bottles.py` exports both from the PNG originals in `assets/produtos-originais/`. Loading is `priority` (hero orbit and focus, `fetchpriority=high`), `eager` (edition bar) or `lazy` (acts and sheet); after load the six stage photos are warmed while the network is idle. The photo fades in over 0.5s unless it is already decoded; if it fails, the SVG placeholder takes over. Always cast with a bottle drop-shadow; dark-bodied photos add the static rim light. No overlays are drawn on the object.
 
 ### Brand Logo
 The official mark as a CSS mask over `currentColor`: `symbol` (561:539) or `full` (561:870), sized by height. The navbar carries the symbol in Bone; the manifesto card shows it 80px tall over a `--glow` halo, tilting on hover; the footer carries the full logo small in Ash at 70%.
@@ -393,6 +396,7 @@ The official mark as a CSS mask over `currentColor`: `symbol` (561:539) or `full
 - **Do** drive scroll scenes from one progress value and motion values, promote every scroll-driven layer, and give every moving part a reduced-motion state.
 - **Do** keep atmospheric color low enough that the ground still reads black.
 - **Do** let strips bleed past both viewport edges, relying on the root's `overflow-x: clip`.
+- **Do** keep the acts stage clipped on the sides and bottom (`clip-path: inset(-200svh 0 0 0)`), open only at the top where the bottle descends from the hero.
 
 ### Don't:
 - **Don't** draw bands, tabs or stickers on the bottle, or bring back tab-cut swatches and stub-cut corners.
@@ -404,3 +408,5 @@ The official mark as a CSS mask over `currentColor`: `symbol` (561:539) or `full
 - **Don't** call the product a can or an "energético"; the object is always a 1L bottle.
 - **Don't** animate layout properties, set React state per frame, or transition an inherited variable on the page root.
 - **Don't** add GSAP or Three.js; motion is Framer Motion and Lenis, rendering is Canvas 2D, SVG and CSS.
+- **Don't** put `backdrop-filter` on repeated or near-opaque surfaces over the animated sky; one deliberate blur (the Act 02 panel, the ghost button) is the budget.
+- **Don't** ship PNG product photos or `<link rel="preload">` the bottles: measured on Slow 4G, image preloads competed with the JS and delayed first paint.
