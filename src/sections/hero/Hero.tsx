@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import { prefetchStageWhenIdle } from '../../components/bottle/bottle-sizes'
 import { EDITION_COUNT, type EditionId } from '../../data/flavors'
 import { bindPointer, pointerX, pointerY, SPRING_PARALLAX } from '../../lib/motion'
 import { useEdition } from '../../state/edition-context'
@@ -18,6 +19,9 @@ export function Hero() {
     if (!reduce) bindPointer()
   }, [reduce])
 
+  // Primeira dobra pronta: aquece as fotos grandes do palco com a rede ociosa.
+  useEffect(() => prefetchStageWhenIdle(), [])
+
   // Parallax: ponteiro suavizado por mola + saída do hero no scroll. Zerado sem movimento.
   const sx = useSpring(pointerX, SPRING_PARALLAX)
   const sy = useSpring(pointerY, SPRING_PARALLAX)
@@ -34,12 +38,14 @@ export function Hero() {
   if (trail.current !== activeId) setTrail({ current: activeId, previous: trail.current })
   const returningId = activeId === null ? trail.previous : null
 
-  const backToOverview = () => {
-    const previous = active?.id
-    clear()
-    // O botão some com o estado; o foco volta para o card da edição que estava ativa.
-    if (previous) requestAnimationFrame(() => document.getElementById(editionCardId(previous))?.focus())
-  }
+  // Saindo do destaque (botão ou Esc), o foco que estava no palco que some volta para o
+  // card da edição que estava ativa, sem rolar a página.
+  useEffect(() => {
+    if (!returningId) return
+    const el = document.activeElement
+    if (el && el !== document.body && !el.closest('[data-hero-focus]')) return
+    document.getElementById(editionCardId(returningId))?.focus({ preventScroll: true })
+  }, [returningId])
 
   return (
     <section
@@ -60,7 +66,7 @@ export function Hero() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9 }}
-            className="glow-shift pointer-events-none absolute top-[55%] left-1/2 aspect-square w-[120vmax] -translate-x-1/2 -translate-y-1/2 md:w-[80vmax]"
+            className="glow-shift pointer-events-none absolute top-[55%] left-1/2 aspect-square w-[120vmax] -translate-x-1/2 -translate-y-1/2 wide:w-[80vmax]"
             style={{
               background:
                 'radial-gradient(closest-side, color-mix(in oklab, var(--glow) 14%, transparent), color-mix(in oklab, var(--glow) 4%, transparent) 50%, transparent 72%)',
@@ -72,7 +78,7 @@ export function Hero() {
       <div className="relative isolate flex-1">
         <AnimatePresence>
           {active ? (
-            <HeroFocus key="focus" edition={active} onBack={backToOverview} />
+            <HeroFocus key="focus" edition={active} onBack={clear} />
           ) : (
             <HeroOverview key="overview" px={px} py={py} scroll={scroll} returningId={returningId} />
           )}

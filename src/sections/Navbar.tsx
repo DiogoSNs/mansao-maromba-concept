@@ -80,8 +80,13 @@ export function Navbar() {
         <a
           href="#atos"
           onClick={explore}
-          className="chamfer group inline-flex h-10 shrink-0 items-center gap-1.5 bg-fg px-4 font-display text-base leading-none tracking-[0.04em] text-ink uppercase transition-colors duration-300 hover:bg-(--accent) sm:px-5 md:h-11 md:px-7 md:text-lg"
+          className="group relative isolate inline-flex h-10 shrink-0 items-center gap-1.5 px-4 font-display text-base leading-none tracking-[0.04em] text-ink uppercase sm:px-5 md:h-11 md:px-7 md:text-lg"
         >
+          {/* Chanfro numa camada própria: o clip-path no link cortaria o anel de foco. */}
+          <span
+            aria-hidden="true"
+            className="chamfer absolute inset-0 -z-10 bg-fg transition-colors duration-300 group-hover:bg-(--accent) group-focus-visible:bg-(--accent) group-active:brightness-90"
+          />
           Explorar
           <ArrowDownRight
             className="hidden size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5 sm:block"

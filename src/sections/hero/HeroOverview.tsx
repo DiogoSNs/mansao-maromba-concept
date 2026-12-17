@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { motion, useTransform, type MotionValue, type Variants } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
+import { BOTTLE_SIZES } from '../../components/bottle/bottle-sizes'
 import { BottleVisual } from '../../components/bottle/BottleVisual'
 import { EDITIONS, type Edition, type EditionId } from '../../data/flavors'
 import { EASE_IN, EASE_OUT, SPRING_TRAVEL } from '../../lib/motion'
@@ -43,7 +44,7 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
       >
         <motion.h1
           exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: EASE_IN } }}
-          className="text-center font-display text-[clamp(4.75rem,25.5vw,15.5rem)] leading-[0.84] tracking-[-0.005em] uppercase"
+          className="text-center font-display text-[clamp(4.75rem,min(25.5vw,27.5svh),15.5rem)] wide:text-[clamp(4.75rem,min(19vw,27.5svh),15.5rem)] leading-[0.84] tracking-[-0.005em] uppercase"
         >
           {['Mansão', 'Maromba'].map((line, i) => (
             <motion.span
@@ -62,7 +63,7 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
           transition={{ duration: 0.6, delay: 0.45 }}
-          className="mt-5 max-w-[19rem] text-center text-[0.9375rem] leading-snug text-fg/90 md:absolute md:bottom-8 md:left-10 md:mt-0 md:text-left md:text-base"
+          className="mt-5 max-w-[19rem] text-center text-[0.9375rem] leading-snug text-fg/90 wide:absolute wide:bottom-8 wide:left-10 wide:mt-0 wide:text-left wide:text-base wide:max-w-[24rem]"
         >
           A estética da madrugada em cada edição.
         </motion.p>
@@ -73,7 +74,7 @@ export function HeroOverview({ px, py, scroll, returningId }: HeroOverviewProps)
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.2 } }}
         transition={{ duration: 0.6, delay: 0.5 }}
-        className="pointer-events-none absolute inset-0 z-30 hidden md:block"
+        className="pointer-events-none absolute inset-0 z-30 hidden wide:block"
       >
         <dl className="absolute top-8 left-10 text-muted">
           <dt className="sr-only">Linha</dt>
@@ -140,6 +141,8 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
     '--x': `${slot.mobile.x}%`,
     '--y': `${slot.mobile.y}%`,
     '--h': `${slot.mobile.h}%`,
+    '--xt': `${(slot.tablet ?? slot.mobile).x}%`,
+    '--yt': `${(slot.tablet ?? slot.mobile).y}%`,
     '--xd': `${slot.desktop.x}%`,
     '--yd': `${slot.desktop.y}%`,
     '--hd': `${slot.desktop.h}%`,
@@ -152,7 +155,7 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
     <motion.div
       aria-hidden="true"
       style={{ ...vars, x, y, rotate }}
-      className={`absolute top-(--y) left-(--x) h-(--h) -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-(--yd) md:left-(--xd) md:h-(--hd) ${
+      className={`absolute top-(--y) left-(--x) h-(--h) -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-(--yt) md:left-(--xt) wide:top-(--yd) wide:left-(--xd) wide:h-(--hd) ${
         slot.layer === 'front' ? 'z-20' : 'z-[5]'
       }`}
     >
@@ -175,7 +178,13 @@ function OrbitBottle({ edition, slot, order, returning, px, py, scroll, onSelect
         >
           <div className="bob h-full">
             <OrbitRing edition={edition}>
-              <BottleVisual edition={edition} decorative className="h-full drop-shadow-[0_28px_32px_rgb(0_0_0/0.75)]" />
+              <BottleVisual
+                edition={edition}
+                decorative
+                load="priority"
+                sizes={BOTTLE_SIZES.orbit}
+                className="h-full drop-shadow-[0_28px_32px_rgb(0_0_0/0.75)]"
+              />
             </OrbitRing>
           </div>
         </motion.div>

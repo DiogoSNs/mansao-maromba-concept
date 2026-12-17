@@ -8,6 +8,8 @@ import type { EditionId } from '../../data/flavors'
 export interface OrbitSlot {
   mobile: { x: number; y: number; h: number }
   desktop: { x: number; y: number; h: number }
+  /** Tablet em retrato (768px+ sem a composição larga): ajuste fino onde a garrafa cobriria a frase. */
+  tablet?: { x: number; y: number }
   r: number
   layer: 'front' | 'back'
 }
@@ -18,7 +20,7 @@ export const ORBIT: Record<EditionId, OrbitSlot> = {
   '03': { mobile: { x: 10, y: 79, h: 25 }, desktop: { x: 7, y: 67, h: 38 }, r: 9, layer: 'front' },
   '04': { mobile: { x: 90, y: 81, h: 27 }, desktop: { x: 93, y: 70, h: 40 }, r: -11, layer: 'back' },
   '05': { mobile: { x: 35, y: 86, h: 22 }, desktop: { x: 33, y: 77, h: 34 }, r: -6, layer: 'back' },
-  '06': { mobile: { x: 65, y: 85, h: 24 }, desktop: { x: 66, y: 79, h: 36 }, r: 15, layer: 'front' },
+  '06': { mobile: { x: 65, y: 85, h: 24 }, desktop: { x: 66, y: 79, h: 36 }, tablet: { x: 71, y: 88 }, r: 15, layer: 'front' },
 }
 
 /** Ordem de entrada por importância: primeiro as da frente (que cruzam as letras), depois as do fundo. */

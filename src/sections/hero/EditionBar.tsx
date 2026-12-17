@@ -1,26 +1,45 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { motion, type Variants } from 'framer-motion'
+import { BOTTLE_SIZES, prefetchBottle } from '../../components/bottle/bottle-sizes'
 import { BottleVisual } from '../../components/bottle/BottleVisual'
 import { EDITIONS, serial, type Edition } from '../../data/flavors'
 import { EASE_OUT, SPRING_INDICATOR } from '../../lib/motion'
 import { useEdition } from '../../state/edition-context'
 import { editionCardId } from './ids'
 
+const NAV_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End'])
+
 /**
  * Barra de 6 cards na base do hero, igual nos dois estados.
  * Clicar no card ativo volta para a visão geral.
+ * Teclado: Tab entra e sai; ← → Home End andam entre os cards (no modo destaque,
+ * a edição acompanha o foco); Enter/Espaço escolhe; Esc volta à visão geral.
  */
 export function EditionBar() {
-  const { activeId, toggle } = useEdition()
+  const { activeId, toggle, select } = useEdition()
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!NAV_KEYS.has(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const index = EDITIONS.findIndex((ed) => document.getElementById(editionCardId(ed.id)) === document.activeElement)
+    if (index < 0) return
+    e.preventDefault()
+    const n = EDITIONS.length
+    const next =
+      e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (index + (e.key === 'ArrowRight' ? 1 : -1) + n) % n
+    document.getElementById(editionCardId(EDITIONS[next].id))?.focus()
+    if (activeId) select(EDITIONS[next].id)
+  }
 
   return (
     <motion.div
       role="group"
       aria-label="Edições"
+      aria-describedby="edicoes-dica"
+      onKeyDown={onKeyDown}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay: 0.35, ease: EASE_OUT }}
-      className="grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3"
+      className="grid grid-cols-3 gap-2 md:gap-3 lg:grid-cols-6"
     >
       {EDITIONS.map((edition) => (
         <EditionCard
@@ -31,6 +50,9 @@ export function EditionBar() {
           onToggle={() => toggle(edition.id)}
         />
       ))}
+      <p id="edicoes-dica" className="sr-only">
+        Use as setas para percorrer as edições e Esc para voltar à visão geral.
+      </p>
     </motion.div>
   )
 }
@@ -54,12 +76,14 @@ function EditionCard({ edition, isActive, isDimmed, onToggle }: EditionCardProps
       type="button"
       aria-pressed={isActive}
       onClick={onToggle}
+      onPointerEnter={() => prefetchBottle(edition)}
+      onFocus={() => prefetchBottle(edition)}
       initial="rest"
       animate="rest"
       whileHover="hover"
       whileTap={{ scale: 0.97 }}
       style={{ '--accent': edition.accent } as CSSProperties}
-      className="group relative isolate flex h-[4.5rem] cursor-pointer flex-col justify-between overflow-hidden border border-line bg-surface/85 px-2.5 pt-2 pb-2.5 text-left backdrop-blur-sm transition-colors duration-300 hover:border-(--accent)/45 sm:px-3 md:h-[5.75rem] md:px-3.5 md:pt-3 md:pb-3.5"
+      className="group relative isolate flex h-[4.5rem] cursor-pointer flex-col justify-between overflow-hidden border border-line bg-surface/92 px-2.5 pt-2 pb-2.5 text-left transition-colors duration-300 hover:border-(--accent)/45 sm:px-3 md:h-[5.75rem] md:px-3.5 md:pt-3 md:pb-3.5"
     >
       {/* Moldura ativa: desliza de card em card (layoutId) */}
       {isActive && (
@@ -102,7 +126,12 @@ function EditionCard({ edition, isActive, isDimmed, onToggle }: EditionCardProps
           isDimmed ? 'opacity-40 group-hover:opacity-90' : 'opacity-100'
         }`}
       >
-        <BottleVisual edition={edition} decorative className="h-full drop-shadow-[0_8px_10px_rgb(0_0_0/0.6)]" />
+        <BottleVisual
+          edition={edition}
+          decorative
+          sizes={BOTTLE_SIZES.chip}
+          className="h-full drop-shadow-[0_8px_10px_rgb(0_0_0/0.6)]"
+        />
       </motion.span>
 
       {/* Linha de cor na base: o código da edição */}

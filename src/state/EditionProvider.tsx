@@ -25,6 +25,8 @@ export function EditionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!activeId) return
     const onKey = (e: KeyboardEvent) => {
+      // Um controle já tratou a tecla (barra de edições, trilho dos atos).
+      if (e.defaultPrevented) return
       if (e.key === 'Escape') {
         setActiveId(null)
         return

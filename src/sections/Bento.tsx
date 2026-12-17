@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { AnimatePresence, motion, useTransform, type Variants } from 'framer-motion'
 import { ArrowRight, Hash, Milk, Snowflake, Sparkles, type LucideIcon } from 'lucide-react'
+import { BOTTLE_SIZES } from '../components/bottle/bottle-sizes'
 import { BottleVisual } from '../components/bottle/BottleVisual'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { SpotlightCard } from '../components/ui/SpotlightCard'
@@ -125,7 +126,12 @@ function SheetBottle({ edition }: { edition: Edition }) {
               animate={{ opacity: 1, x: 0, rotate: 0, transition: SPRING_TRAVEL }}
               exit={{ opacity: 0, x: -30, rotate: -6, transition: { duration: 0.25 } }}
             >
-              <BottleVisual edition={edition} className="h-full drop-shadow-[0_36px_40px_rgb(0_0_0/0.8)]" />
+              <BottleVisual
+                edition={edition}
+                load="lazy"
+                sizes={BOTTLE_SIZES.sheet}
+                className="h-full drop-shadow-[0_36px_40px_rgb(0_0_0/0.8)]"
+              />
             </motion.div>
           </AnimatePresence>
           {/* Reserva o espaço da garrafa (as cópias acima são absolutas) */}
@@ -155,7 +161,7 @@ function SpecTile({ icon: Icon, term, value, data = false }: { icon: LucideIcon;
       </span>
       <div className="min-w-0">
         <dt className="label text-muted">{term}</dt>
-        <dd className={`truncate ${data ? 'data text-xs text-fg' : 'font-display text-base leading-tight text-fg uppercase'}`}>{value}</dd>
+        <dd className={data ? 'data text-xs leading-snug text-fg' : 'font-display text-base leading-tight text-fg uppercase'}>{value}</dd>
       </div>
     </div>
   )
@@ -181,7 +187,13 @@ function LineupSheet() {
             className="cursor-pointer"
             style={{ translate: `0 ${i % 2 ? 6 : 0}%` }}
           >
-            <BottleVisual edition={e} decorative className="w-full drop-shadow-[0_20px_24px_rgb(0_0_0/0.7)]" />
+            <BottleVisual
+              edition={e}
+              decorative
+              load="lazy"
+              sizes={BOTTLE_SIZES.lineup}
+              className="w-full drop-shadow-[0_20px_24px_rgb(0_0_0/0.7)]"
+            />
           </motion.button>
         ))}
       </div>

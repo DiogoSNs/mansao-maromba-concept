@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, type Variants } from 'framer-motion'
 import { LayoutGrid } from 'lucide-react'
+import { BOTTLE_SIZES } from '../../components/bottle/bottle-sizes'
 import { BottleVisual } from '../../components/bottle/BottleVisual'
 import { WristbandStrip } from '../../components/ui/WristbandStrip'
 import { serial, serialOfTotal, type Edition } from '../../data/flavors'
@@ -52,12 +53,13 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
     // Sem entrada própria (a garrafa chega pela viagem compartilhada); na saída o palco
     // inteiro some rápido, com o acento congelado na edição que está saindo.
     <motion.div
+      data-hero-focus
       className="absolute inset-0"
       style={{ '--accent': edition.accent } as CSSProperties}
       exit={{ opacity: 0, transition: { duration: 0.22, ease: EASE_IN } }}
     >
       {/* Título gigante: troca com a garrafa, na mesma direção */}
-      <div className="pointer-events-none absolute inset-x-0 top-[34%] z-0 -translate-y-1/2 px-3 md:top-1/2">
+      <div className="pointer-events-none absolute inset-x-0 top-[34%] z-0 -translate-y-1/2 px-3 wide:top-1/2">
         <AnimatePresence custom={dir} initial mode="popLayout">
           <motion.div key={edition.id} custom={dir} variants={titleSwap} initial="enter" animate="center" exit="exit">
             <FocusTitle edition={edition} />
@@ -69,7 +71,7 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
       <WristbandStrip
         text={print}
         drift={0.6}
-        className="top-[62%] z-10 transition-[background-color] duration-700 md:top-[57%]"
+        className="top-[62%] z-10 transition-[background-color] duration-700 wide:top-[57%]"
         printClassName="py-3.5 text-[0.8125rem] font-bold sm:py-4 sm:text-base md:py-5 md:text-xl"
         initial={{ x: '-120vw' }}
         animate={{ x: 0, transition: { duration: 0.9, ease: EASE_OUT, delay: 0.2 } }}
@@ -77,7 +79,7 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
       />
 
       {/* Garrafa: chega da órbita pela viagem compartilhada (layoutId); entre sabores, troca lateral */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center pt-[14%] md:pt-0">
+      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center pt-[14%] wide:pt-0">
         <AnimatePresence custom={dir} initial={false}>
           <motion.div
             key={edition.id}
@@ -89,19 +91,24 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
             animate="center"
             exit="exit"
             transition={SPRING_TRAVEL}
-            className="absolute h-[56%] md:h-[88%]"
+            className="absolute h-[56%] wide:h-[88%]"
           >
-            <BottleVisual edition={edition} className="h-full drop-shadow-[0_40px_48px_rgb(0_0_0/0.8)]" />
+            <BottleVisual
+              edition={edition}
+              load="priority"
+              sizes={BOTTLE_SIZES.stage}
+              className="h-full drop-shadow-[0_40px_48px_rgb(0_0_0/0.8)]"
+            />
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Cantos */}
-      <div className="absolute top-4 left-4 z-30 md:top-8 md:left-10">
+      <div className="absolute top-4 left-4 z-30 wide:top-8 wide:left-10">
         <AnimatePresence mode="popLayout" initial>
           <motion.div key={edition.id} variants={fade} initial="enter" animate="center" exit="exit">
-            <p className="data text-sm font-bold text-fg md:text-base">{serialOfTotal(edition)}</p>
-            <p className="label mt-1 hidden text-muted md:block">{edition.name}</p>
+            <p className="data text-sm font-bold text-fg wide:text-base">{serialOfTotal(edition)}</p>
+            <p className="label mt-1 hidden text-muted wide:block">{edition.name}</p>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -111,13 +118,13 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
         initial="enter"
         animate="center"
         exit="exit"
-        className="data absolute top-8 right-10 z-30 hidden text-right text-xs leading-relaxed text-muted md:block"
+        className="data absolute top-8 right-10 z-30 hidden text-right text-xs leading-relaxed text-muted wide:block"
       >
         <p className="text-fg">{edition.spec}</p>
         <p className="mt-1">+18</p>
       </motion.div>
 
-      <div className="absolute inset-x-4 bottom-3 z-30 md:inset-x-auto md:bottom-8 md:left-10 md:max-w-[20rem]">
+      <div className="absolute inset-x-4 bottom-3 z-30 wide:inset-x-auto wide:bottom-8 wide:left-10 wide:max-w-[20rem]">
         <AnimatePresence mode="popLayout" initial>
           <motion.p
             key={edition.id}
@@ -141,12 +148,12 @@ export function HeroFocus({ edition, onBack }: HeroFocusProps) {
         initial="enter"
         animate="center"
         exit="exit"
-        className="label group absolute top-3 right-4 z-30 inline-flex h-10 cursor-pointer items-center gap-2 border border-line bg-ink/60 px-3 text-muted backdrop-blur-sm transition-colors hover:border-fg/30 hover:text-fg md:top-auto md:right-10 md:bottom-8"
+        className="label group absolute top-3 right-4 z-30 inline-flex h-10 cursor-pointer items-center gap-2 border border-line bg-ink/60 px-3 text-muted backdrop-blur-sm transition-colors hover:border-fg/30 hover:text-fg wide:top-auto wide:right-10 wide:bottom-8"
       >
         <LayoutGrid className="size-3.5 transition-colors group-hover:text-(--accent)" strokeWidth={2} aria-hidden="true" />
         <span className="hidden sm:inline">Todas as edições</span>
         <span className="sm:hidden">Todas</span>
-        <kbd className="data ml-1 hidden border border-line px-1.5 text-[0.625rem] text-muted md:inline">Esc</kbd>
+        <kbd className="data ml-1 hidden border border-line px-1.5 text-[0.625rem] text-muted wide:inline">Esc</kbd>
       </motion.button>
     </motion.div>
   )

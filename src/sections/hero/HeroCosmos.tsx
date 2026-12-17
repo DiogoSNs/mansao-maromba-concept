@@ -27,14 +27,14 @@ export function HeroCosmos({ px, py, scroll }: HeroCosmosProps) {
         initial={{ opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute top-[42%] left-1/2 w-[min(108vw,54svh)] -translate-x-1/2 -translate-y-1/2 will-change-transform md:top-[49%] md:w-[min(40vw,70svh)]"
+        className="absolute top-[42%] left-1/2 w-[min(108vw,54svh)] -translate-x-1/2 -translate-y-1/2 will-change-transform wide:top-[49%] wide:w-[min(40vw,70svh)]"
       >
         <Planet />
       </motion.div>
 
       <motion.div
         style={{ x: ufoX, y: ufoY }}
-        className="absolute top-[10%] left-[37%] w-[26vw] will-change-transform md:top-[10%] md:left-[31%] md:w-[min(10.5vw,11rem)]"
+        className="absolute top-[10%] left-[37%] w-[26vw] will-change-transform wide:top-[10%] wide:left-[31%] wide:w-[min(10.5vw,11rem)]"
       >
         <motion.div
           initial={{ opacity: 0, y: -30 }}

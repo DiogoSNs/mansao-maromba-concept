@@ -42,9 +42,10 @@ export function SpotlightCard({ children, className = '', accent }: SpotlightCar
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
-        className={`group/spot relative isolate overflow-hidden border border-line bg-surface/80 backdrop-blur-[2px] ${className}`}
+        className={`group/spot relative isolate overflow-hidden border border-line bg-surface/88 ${className}`}
         style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
       >
+        {/* Sem backdrop-filter: sobre o céu animado ele seria recalculado a cada quadro. */}
         {/* Luz de topo: a superfície parece ter espessura */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1/2 bg-linear-to-b from-white/[0.035] to-transparent" />
         {/* Foco interno */}

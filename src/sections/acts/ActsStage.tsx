@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, cubicBezier, motion, useTransform, type MotionValue } from 'framer-motion'
 import { ArrowDown, AudioLines, IdCard, Layers, Milk, Snowflake, Sparkles, type LucideIcon } from 'lucide-react'
+import { BOTTLE_SIZES } from '../../components/bottle/bottle-sizes'
 import { BottleVisual } from '../../components/bottle/BottleVisual'
 import { serialOfTotal, type Edition } from '../../data/flavors'
 import { ACT_WINDOWS, ACTS, STOPS } from './acts-data'
@@ -54,7 +55,8 @@ export function ActsStage({ progress, act, layout, lead, others, onJump, onRitua
   const otherSlots = FAN.map((_, i) => i).filter((i) => i !== LEAD_SLOT)
 
   return (
-    <div className="glow-shift relative h-full overflow-x-clip">
+    // Recorte nas laterais e embaixo; em cima fica livre para a garrafa descer do hero.
+    <div className="glow-shift relative h-full overflow-x-clip [clip-path:inset(-200svh_0_0_0)]">
       <StageLights progress={progress} desktop={desktop} />
 
       {ACTS.map((_, i) => (
@@ -85,7 +87,7 @@ export function ActsStage({ progress, act, layout, lead, others, onJump, onRitua
           className={
             desktop
               ? 'absolute top-1/2 left-[2.5vw] z-50 h-[36svh] -translate-y-1/2'
-              : 'absolute inset-x-5 top-[4.6rem] z-50'
+              : 'absolute inset-x-5 top-[4.6rem] z-50 md:top-[5.6rem]'
           }
         >
           <ProgressRail progress={progress} act={act} onJump={onJump} orientation={desktop ? 'vertical' : 'horizontal'} />
@@ -117,7 +119,13 @@ function StageBottle({ edition, progress, track, z }: { edition: Edition; progre
   const style = useTrack(progress, track)
   return (
     <motion.div style={{ ...style, zIndex: z }} className={BOTTLE_BOX}>
-      <BottleVisual edition={edition} decorative className="h-full drop-shadow-[0_30px_34px_rgb(0_0_0/0.75)]" />
+      <BottleVisual
+        edition={edition}
+        decorative
+        load="lazy"
+        sizes={BOTTLE_SIZES.orbit}
+        className="h-full drop-shadow-[0_30px_34px_rgb(0_0_0/0.75)]"
+      />
     </motion.div>
   )
 }
@@ -128,7 +136,9 @@ function LeadBottle({ edition, progress, track }: { edition: Edition; progress: 
   const contour = useActWindow(progress, 1)
   // Ato 03: a luz de palco cai sobre o rótulo.
   const labelLight = useActWindow(progress, 2)
-  const mask = `url(${edition.image}) center / contain no-repeat`
+  // A máscara só precisa da silhueta (e vai com blur): a foto de 300px basta. Máscara CSS
+  // é buscada em modo CORS, sem reaproveitar o cache da <img>, então quanto menor melhor.
+  const mask = `url(${edition.imageSmall}) center / contain no-repeat`
 
   return (
     <motion.div style={{ ...style, zIndex: 30 }} className={BOTTLE_BOX}>
@@ -157,7 +167,13 @@ function LeadBottle({ edition, progress, track }: { edition: Edition; progress: 
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <BottleVisual edition={edition} decorative className="h-full drop-shadow-[0_40px_48px_rgb(0_0_0/0.8)]" />
+          <BottleVisual
+            edition={edition}
+            decorative
+            load="lazy"
+            sizes={BOTTLE_SIZES.stage}
+            className="h-full drop-shadow-[0_40px_48px_rgb(0_0_0/0.8)]"
+          />
         </motion.div>
       </AnimatePresence>
       <motion.div
