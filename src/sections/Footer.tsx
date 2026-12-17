@@ -1,4 +1,4 @@
-import { ArrowUp } from 'lucide-react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { BrandLogo } from '../components/brand/BrandLogo'
 import { useScrollTo } from '../lib/use-scroll-to'
 
@@ -11,6 +11,15 @@ export function Footer() {
         <p className="max-w-[34ch] text-sm leading-relaxed text-muted">
           <strong className="font-semibold text-fg">Conceito não oficial.</strong> Redesign de portfólio, sem vínculo
           com a marca Mansão Maromba.
+          <a
+            href="https://github.com/DiogoSNs"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="label mt-3 flex w-fit items-center gap-1.5 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+          >
+            Desenvolvido por <span className="normal-case">DiogoSNs</span>
+            <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+          </a>
         </p>
         <p className="inline-flex items-center gap-2.5 text-fg">
           <span className="data border border-fg/40 px-2 py-1 text-sm font-bold">+18</span>
